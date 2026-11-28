@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0A6CFF">
+    <title>LMS STAI Yaperi</title>
+
+    <!-- PWA Manifest (Data URI Single-File) -->
+    <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22LMS%20STAI%20Yaperi%22%2C%22short_name%22%3A%22LMS%20Yaperi%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23C9E6FB%22%2C%22theme_color%22%3A%22%230A6CFF%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Fblogger.googleusercontent.com%2Fimg%2Fb%2FR29vZ2xl%2FAVvXsEh8NRCSshk6ch6rWy89qOvds1ufZa3cZ8-DVFZLLeDHHBNhM2VMGoY_nopNoemyp4d3r-0diy0bfsUrrxmEPhEmuffTw8TUVnEFUrM0JpzL_e4hU-KvPGz7eoudYHyiwCtEryb6KSEKMLCw8vBt9VJHJgeab9Ro3Xk0R144hiCZgeOTfcHSC17_VFXLgP4h%2Fs519%2Flogo1.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- SheetJS (baca/tulis Excel) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'] },
+                    colors: {
+                        glass: 'rgba(255, 255, 255, 0.2)',
+                        glassDark: 'rgba(255, 255, 255, 0.4)',
+                        primary: '#0A6CFF',
+                        secondary: '#16A34A'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --blue: #0A6CFF;
+            --sky: #1FB6FF;
+            --green: #3DDC84;
+            --ink: #0B1B4B;
+            --muted: #6B7A99;
+            --page: #C9E6FB;
+            --surface: #F4F9FF;
+            --line: #E1EEFB;
+            --grad: linear-gradient(135deg, #0A6CFF 0%, #1FB6FF 58%, #3DDC84 135%);
+            --shadow: 0 10px 28px rgba(10, 108, 255, 0.13);
+        }
+
+        /* Full-Page Wrapper menutupi elemen bawaan Blogger tanpa edit XML */
+        #yaperi-lms-root {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--page);
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            color: var(--ink);
+            overflow: hidden;
+        }
+        #yaperi-lms-root::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(55% 38% at 0% 0%, rgba(31,182,255,.40), transparent 70%),
+                radial-gradient(48% 38% at 100% 100%, rgba(61,220,132,.30), transparent 70%);
+        }
+
+        /* ===== Glass Surfaces ===== */
+        .glass {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: var(--shadow);
+        }
+        .glass-card {
+            background: var(--surface);
+            border: 1px solid #fff;
+            border-radius: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: transform .2s, box-shadow .2s;
+        }
+        .glass-card:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(10,108,255,.18); }
+        .glass-card thead, .glass-card .bg-white\/50 { background: #EAF4FF !important; }
+        .glass-card th { color: var(--blue); font-weight: 700; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
+        .glass-card tbody tr { border-color: var(--line) !important; }
+        .glass-card tbody tr:hover { background: #EAF4FF !important; }
+
+        /* ===== Inputs & Buttons ===== */
+        .glass-input {
+            background: #fff;
+            border: 1.5px solid var(--line);
+            border-radius: 999px;
+            padding: .8rem 1.1rem;
+            width: 100%;
+            outline: none;
+            color: var(--ink);
+            font-size: .875rem;
+            box-shadow: 0 2px 8px rgba(10,108,255,.05);
+            transition: all .25s;
+        }
+        textarea.glass-input { border-radius: 1.25rem; }
+        .glass-input::placeholder { color: #9AA8C2; }
+        .glass-input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(10,108,255,.15); }
+        .input-wrap { position: relative; }
+        .input-wrap > i { position: absolute; left: 1.1rem; top: 50%; transform: translateY(-50%); color: var(--sky); font-size: .9rem; pointer-events: none; }
+        .input-wrap > .glass-input { padding-left: 2.8rem; }
+
+        .glass-btn {
+            background-image: var(--grad);
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: .8rem 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(10,108,255,.32);
+            transition: transform .2s, box-shadow .2s, filter .2s;
+        }
+        .glass-btn:hover { transform: translateY(-1px) scale(1.02); filter: brightness(1.06); box-shadow: 0 12px 26px rgba(10,108,255,.40); }
+        .glass-btn:active { transform: scale(.97); }
+        .glass-btn.\!bg-green-500 { background-image: linear-gradient(135deg, #16A34A, #3DDC84) !important; box-shadow: 0 8px 20px rgba(22,163,74,.30); }
+        .glass-btn.\!bg-blue-500 { background-image: var(--grad) !important; }
+
+        /* ===== Navigation (Desktop Fixed Left Sidebar & Mobile Floating Bottom Bar) ===== */
+        .nav-item {
+            display: flex; align-items: center;
+            padding: .8rem 1rem;
+            border-radius: 1rem;
+            color: var(--muted);
+            font-weight: 600;
+            transition: all .2s;
+            cursor: pointer;
+            margin-bottom: .5rem;
+            position: relative;
+        }
+        .nav-item:hover { background: #EAF4FF; color: var(--blue); }
+        .nav-item.active { background-image: var(--grad); color: #fff; box-shadow: 0 8px 18px rgba(10,108,255,.30); }
+        .nav-item i { width: 24px; font-size: 1.15rem; margin-right: .75rem; }
+        .nav-item.text-red-600, .nav-item.text-red-500 { color: #E5484D; }
+        .nav-item.text-red-600:hover, .nav-item.text-red-500:hover { background: #FFF0F0; color: #C92A2A; }
+
+        @media (max-width: 768px) {
+            .nav-item { flex-direction: column; margin-bottom: 0; padding: .45rem .6rem; font-size: .7rem; flex-shrink: 0; align-items: center; justify-content: center; min-width: 56px; }
+            .nav-item i { margin-right: 0; margin-bottom: .15rem; font-size: 1.15rem; }
+            .nav-item:hover { background: transparent; }
+            .nav-item.active { background: transparent; box-shadow: none; color: var(--blue); }
+            .nav-item.active::after { content: ""; position: absolute; bottom: -2px; width: 18px; height: 3px; border-radius: 3px; background: var(--blue); }
+            #app-nav { box-shadow: 0 -4px 30px rgba(10,108,255,.18), var(--shadow); background: rgba(255,255,255,.94); }
+        }
+        @media (min-width: 768px) { .hide-on-desktop { display: none !important; } }
+
+        /* ===== Header Hero ===== */
+        .hero-header { background-image: var(--grad); color: #fff; border: none; position: relative; overflow: hidden; }
+        .hero-header::before { content: ""; position: absolute; right: -40px; top: -60px; width: 190px; height: 190px; border-radius: 50%; background: rgba(61,220,132,.55); filter: blur(2px); }
+        .hero-header::after { content: ""; position: absolute; left: -50px; bottom: -90px; width: 170px; height: 170px; border-radius: 50%; background: rgba(255,255,255,.14); }
+        .hero-header > * { position: relative; z-index: 1; }
+        .avatar-btn { background: #fff; color: var(--blue); box-shadow: 0 6px 16px rgba(11,27,75,.20); transition: transform .2s; }
+        .avatar-btn:hover { transform: scale(1.08); }
+
+        /* ===== Login ===== */
+        .login-card { border-radius: 2rem; overflow: hidden; background: rgba(255,255,255,.9); box-shadow: 0 24px 60px rgba(10,108,255,.25); }
+        .login-hero { background-image: var(--grad); position: relative; overflow: hidden; padding: 2rem 1.5rem 3.5rem; color: #fff; text-align: center; }
+        .login-hero::before { content: ""; position: absolute; right: -50px; top: -70px; width: 220px; height: 220px; border-radius: 50%; background: rgba(61,220,132,.6); }
+        .login-hero::after { content: ""; position: absolute; left: -60px; bottom: -100px; width: 200px; height: 200px; border-radius: 50%; background: rgba(255,255,255,.15); }
+        .login-hero > * { position: relative; z-index: 1; }
+        .logo-ring { width: 84px; height: 84px; margin: 0 auto .9rem; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px rgba(11,27,75,.25); }
+        .login-body { margin-top: -2rem; position: relative; z-index: 2; background: rgba(255,255,255,.96); border-radius: 1.75rem 1.75rem 0 0; padding: 1.5rem 1.5rem 1.75rem; }
+        .role-tabs { display: flex; gap: .25rem; background: #EAF4FF; padding: .25rem; border-radius: 999px; }
+        .role-tab { flex: 1; padding: .55rem 0; border-radius: 999px; font-weight: 700; font-size: .75rem; color: var(--muted); transition: all .25s; }
+        .role-tab:hover { color: var(--blue); }
+        .role-tab.active { background-image: var(--grad); color: #fff; box-shadow: 0 6px 14px rgba(10,108,255,.30); }
+
+        /* ===== Dashboard Tiles ===== */
+        .stat-icon { width: 3rem; height: 3rem; border-radius: 1rem; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; background: linear-gradient(145deg, #fff, #DDF0FF); color: var(--blue); box-shadow: 0 6px 14px rgba(10,108,255,.16), inset 0 0 0 1px #fff; }
+        .stat-icon.green { background: linear-gradient(145deg, #fff, #DDF8E8); color: #16A34A; box-shadow: 0 6px 14px rgba(22,163,74,.16), inset 0 0 0 1px #fff; }
+        .quick-tile { display: flex; flex-direction: column; align-items: center; gap: .5rem; cursor: pointer; font-size: .72rem; font-weight: 600; color: var(--muted); }
+        .quick-tile .stat-icon { width: 3.6rem; height: 3.6rem; font-size: 1.3rem; border-radius: 1.2rem; transition: transform .2s; }
+        .quick-tile:hover .stat-icon { transform: translateY(-3px); }
+
+        .bg-purple-100 { background: #DDF8E8 !important; }
+        .text-purple-700 { color: #15803D !important; }
+
+        /* ===== Loading & Modal ===== */
+        #loading-overlay { background: rgba(201,230,251,.85); }
+        .swal2-container { z-index: 10050 !important; }
+        .swal2-popup { border-radius: 1.75rem !important; font-family: 'Plus Jakarta Sans', sans-serif !important; }
+        .swal2-styled.swal2-confirm { background-image: var(--grad) !important; background-color: var(--blue) !important; border-radius: 999px !important; box-shadow: 0 8px 18px rgba(10,108,255,.30) !important; font-weight: 700 !important; }
+        .swal2-styled.swal2-cancel { border-radius: 999px !important; }
+        .swal2-input, .swal2-select, .swal2-textarea { border-radius: 1rem !important; border-color: var(--line) !important; }
+
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+        #content-area > * { animation: fadeUp .35s ease both; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(10,108,255,.28); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(10,108,255,.5); }
+    </style>
+</head>
+<body>
+<div id="yaperi-lms-root" class="text-gray-800 h-screen w-full flex flex-col md:flex-row">
+
+    <script type="module">
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+        // =========================================================================
+        // KONFIGURASI APLIKASI
+        // =========================================================================
+        const IS_PREVIEW = false; // Set false JIKA SUDAH TERHUBUNG KE SUPABASE
+        // PASTE SUPABASE URL & ANON KEY ANDA DI SINI
+        const SUPABASE_URL = "https://wjauvpsgsbgsiyjsevqx.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_3qpIqJKxHRhqpHBqy9Id9Q_xi6mEEHR";
+        const STORAGE_BUCKET = "lms-files";
+        // =========================================================================
+
+        let supabase = null;
+
+        window.AppConfig = { IS_PREVIEW, SUPABASE_URL, SUPABASE_ANON_KEY, STORAGE_BUCKET };
+        window.AppState = {
+            user: null,
+            lecturers: [],
+            students: [],
+            courses: [],
+            materials: [],
+            assignments: [],
+            submissions: [],
+            lecturerAttendances: [],
+            studentAttendances: []
+        };
+        window.adminState = { studentFilter: 'all', courseFilter: 'all' };
+
+        window.showSpinner = () => document.getElementById('loading-overlay').classList.remove('hidden');
+        window.hideSpinner = () => document.getElementById('loading-overlay').classList.add('hidden');
+        window.toast = (msg, icon = 'success') => Swal.fire({
+            toast: true, position: 'top-end', icon: icon, title: msg, showConfirmButton: false, timer: 3000
+        });
+
+        // Registrasi Service Worker Dinamis (PWA Single-File)
+        function registerDynamicServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                try {
+                    const swCode = `
+                        const CACHE_NAME = 'lms-yaperi-v1';
+                        self.addEventListener('install', (e) => self.skipWaiting());
+                        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+                        self.addEventListener('fetch', (e) => {
+                            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+                        });
+                    `;
+                    const blob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(blob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                } catch (e) {}
+            }
+        }
+
+        // Auto Setup Database (Inisialisasi Data Awal)
+        async function autoSetupDatabase() {
+            if (IS_PREVIEW) {
+                // Mode Preview: data dummy hanya disimpan di memori lokal (tidak masuk ke Supabase)
+                const lecId = 'prev-lec-1';
+                const stuId = 'prev-stu-1';
+                const crsId = 'prev-crs-1';
+                const matId = 'prev-mat-1';
+                const asgId = 'prev-asg-1';
+
+                window.AppState.lecturers = [
+                    { id: lecId, username: 'dosen1', password: 'password', full_name: 'Dr. Budi Dosen, M.Pd.' }
+                ];
+                window.AppState.students = [
+                    { id: stuId, nim: '2026001', password: 'password', full_name: 'Ahmad Mahasiswa', semester: '1' }
+                ];
+                window.AppState.courses = [
+                    { id: crsId, course_name: 'Pengantar Sistem Informasi', lecturer_id: lecId, semester: '1' }
+                ];
+                window.AppState.materials = [
+                    {
+                        id: matId,
+                        course_id: crsId,
+                        title: 'Pertemuan 1: Konsep Dasar Sistem Informasi',
+                        content: 'Silakan pelajari modul pertemuan pertama berikut dan simak video pengantar sebelum mengerjakan tugas.',
+                        file_url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+                        video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                        created_at: new Date().toISOString()
+                    }
+                ];
+                window.AppState.assignments = [
+                    {
+                        id: asgId,
+                        course_id: crsId,
+                        title: 'Tugas 1: Analisis Sistem Informasi Kampus',
+                        description: 'Buatlah ringkasan singkat minimal 1 halaman dalam format PDF atau ketik langsung pada kolom jawaban.',
+                        deadline: new Date(Date.now() + 7 * 86400000).toISOString(),
+                        created_at: new Date().toISOString()
+                    }
+                ];
+                window.AppState.submissions = [];
+                window.AppState.lecturerAttendances = [
+                    {
+                        id: 'prev-la-1',
+                        lecturer_id: lecId,
+                        course_id: crsId,
+                        activity_type: 'Menerbitkan Materi',
+                        reference_id: matId,
+                        timestamp: new Date().toISOString()
+                    }
+                ];
+                window.AppState.studentAttendances = [];
+                return;
+            }
+
+            // Mode Produksi (IS_PREVIEW = false): cek apakah tabel lecturers masih kosong
+            try {
+                const { data: existingLecs, error } = await supabase.from('lecturers').select('id').limit(1);
+                if (!error && (!existingLecs || existingLecs.length === 0)) {
+                    const { data: newLec } = await supabase
+                        .from('lecturers')
+                        .insert([{ username: 'dosen1', password: 'password', full_name: 'Dr. Budi Dosen' }])
+                        .select()
+                        .single();
+
+                    if (newLec) {
+                        await supabase
+                            .from('courses')
+                            .insert([{ course_name: 'Pengantar Sistem Informasi', lecturer_id: newLec.id, semester: '1' }]);
+                    }
+                }
+            } catch (err) {
+                console.warn('AutoSetup warning:', err);
+            }
+        }
+
+        // Memuat seluruh data dari Supabase ke AppState
+        window.refreshAllData = async () => {
+            if (IS_PREVIEW) {
+                if (window.AppState.user) renderCurrentView();
+                return;
+            }
+            try {
+                const [
+                    resLec, resStu, resCrs, resMat, resAsg, resSub, resLecAtt, resStuAtt
+                ] = await Promise.all([
+                    supabase.from('lecturers').select('*').order('full_name', { ascending: true }),
+                    supabase.from('students').select('*').order('nim', { ascending: true }),
+                    supabase.from('courses').select('*').order('course_name', { ascending: true }),
+                    supabase.from('materials').select('*').order('created_at', { ascending: false }),
+                    supabase.from('assignments').select('*').order('created_at', { ascending: false }),
+                    supabase.from('submissions').select('*').order('submitted_at', { ascending: false }),
+                    supabase.from('lecturer_attendances').select('*').order('timestamp', { ascending: false }),
+                    supabase.from('student_attendances').select('*').order('timestamp', { ascending: false })
+                ]);
+
+                if (resLec.data) window.AppState.lecturers = resLec.data;
+                if (resStu.data) window.AppState.students = resStu.data;
+                if (resCrs.data) window.AppState.courses = resCrs.data;
+                if (resMat.data) window.AppState.materials = resMat.data;
+                if (resAsg.data) window.AppState.assignments = resAsg.data;
+                if (resSub.data) window.AppState.submissions = resSub.data;
+                if (resLecAtt.data) window.AppState.lecturerAttendances = resLecAtt.data;
+                if (resStuAtt.data) window.AppState.studentAttendances = resStuAtt.data;
+
+                if (window.AppState.user) renderCurrentView();
+            } catch (e) {
+                console.error('Gagal memuat data:', e);
+                window.toast('Gagal menyinkronkan data dari Supabase', 'error');
+            }
+        };
+
+        // Autentikasi Admin via Supabase Auth
+        window.sbAdminLogin = async (email, password) => {
+            if (IS_PREVIEW) {
+                if ((email === 'admin@yaperi.ac.id' || email === 'admin') && (password === 'admin123' || password === 'admin')) {
+                    return { ok: true, user: { email: 'admin@yaperi.ac.id', full_name: 'Administrator (Preview)' } };
+                }
+                return { ok: false, message: 'Mode Preview: Gunakan admin@yaperi.ac.id / admin123' };
+            }
+            const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+            if (error) return { ok: false, message: error.message };
+            return { ok: true, user: { id: data.user.id, email: data.user.email, full_name: 'Administrator' } };
+        };
+
+        window.sbAdminLogout = async () => {
+            if (!IS_PREVIEW && supabase) {
+                await supabase.auth.signOut().catch(() => {});
+            }
+        };
+
+        // CRUD Global Supabase (dengan fallback lokal saat IS_PREVIEW = true)
+        const tableToStateKey = (table) => table.replace(/_([a-z])/g, (g) => g[1].toUpperCase());
+
+        window.dbAdd = async (table, payload) => {
+            if (IS_PREVIEW) {
+                const newId = 'prev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+                const item = { id: newId, ...payload };
+                window.AppState[tableToStateKey(table)].unshift(item);
+                if (window.AppState.user) renderCurrentView();
+                return newId;
+            }
+            const { data, error } = await supabase.from(table).insert([payload]).select().single();
+            if (error) {
+                console.error(error);
+                window.toast('Gagal menambah data: ' + error.message, 'error');
+                return null;
+            }
+            await window.refreshAllData();
+            return data.id;
+        };
+
+        window.dbBulkAdd = async (table, rows) => {
+            if (IS_PREVIEW) {
+                rows.forEach(r => window.AppState[tableToStateKey(table)].push({ id: 'prev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8), ...r }));
+                if (window.AppState.user) renderCurrentView();
+                return { ok: true, count: rows.length };
+            }
+            let count = 0;
+            for (let i = 0; i < rows.length; i += 100) {
+                const chunk = rows.slice(i, i + 100);
+                const { error } = await supabase.from(table).insert(chunk);
+                if (error) {
+                    console.error(error);
+                    await window.refreshAllData();
+                    return { ok: false, count, message: error.message };
+                }
+                count += chunk.length;
+            }
+            await window.refreshAllData();
+            return { ok: true, count };
+        };
+
+        window.dbUpdate = async (table, id, payload) => {
+            if (IS_PREVIEW) {
+                const key = tableToStateKey(table);
+                const idx = window.AppState[key].findIndex(x => x.id === id);
+                if (idx !== -1) window.AppState[key][idx] = { ...window.AppState[key][idx], ...payload };
+                if (window.AppState.user) renderCurrentView();
+                return true;
+            }
+            const { error } = await supabase.from(table).update(payload).eq('id', id);
+            if (error) {
+                console.error(error);
+                window.toast('Gagal memperbarui data: ' + error.message, 'error');
+                return false;
+            }
+            await window.refreshAllData();
+            return true;
+        };
+
+        window.dbDelete = async (table, id) => {
+            const confirm = await Swal.fire({
+                title: 'Hapus data ini?',
+                text: 'Data yang dihapus tidak dapat dikembalikan.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal'
+            });
+            if (!confirm.isConfirmed) return false;
+
+            if (IS_PREVIEW) {
+                const key = tableToStateKey(table);
+                window.AppState[key] = window.AppState[key].filter(x => x.id !== id);
+                if (window.AppState.user) renderCurrentView();
+                window.toast('Data dihapus');
+                return true;
+            }
+            const { error } = await supabase.from(table).delete().eq('id', id);
+            if (error) {
+                console.error(error);
+                window.toast('Gagal menghapus data: ' + error.message, 'error');
+                return false;
+            }
+            await window.refreshAllData();
+            window.toast('Data berhasil dihapus');
+            return true;
+        };
+
+        // Upload File Langsung dari PC/HP ke Supabase Storage
+        window.uploadFileToStorage = async (file, folderPath, customBaseName = null) => {
+            if (!file) return null;
+            if (IS_PREVIEW) {
+                return {
+                    url: URL.createObjectURL(file),
+                    name: file.name
+                };
+            }
+            try {
+                const ext = file.name.split('.').pop();
+                const safeBase = (customBaseName || file.name.replace(/\.[^/.]+$/, ""))
+                    .replace(/[^a-zA-Z0-9_-]/g, '_')
+                    .slice(0, 60);
+                const finalFileName = `${Date.now()}_${safeBase}.${ext}`;
+                const fullPath = `${folderPath}/${finalFileName}`;
+
+                const { error: uploadError } = await supabase.storage
+                    .from(STORAGE_BUCKET)
+                    .upload(fullPath, file, { cacheControl: '3600', upsert: true });
+
+                if (uploadError) {
+                    console.error('Storage Upload Error:', uploadError);
+                    window.toast('Gagal mengunggah file: ' + uploadError.message, 'error');
+                    return null;
+                }
+
+                const { data: pubData } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(fullPath);
+                return {
+                    url: pubData.publicUrl,
+                    name: file.name
+                };
+            } catch (err) {
+                console.error(err);
+                window.toast('Terjadi kesalahan saat mengunggah file', 'error');
+                return null;
+            }
+        };
+
+        window.setStudentFilter = (val) => { window.adminState.studentFilter = val; renderCurrentView(); };
+        window.setCourseFilter = (val) => { window.adminState.courseFilter = val; renderCurrentView(); };
+
+        async function initApp() {
+            registerDynamicServiceWorker();
+            if (IS_PREVIEW) {
+                document.getElementById('preview-banner').classList.remove('hidden');
+                await autoSetupDatabase();
+                window.hideSpinner();
+                return;
+            }
+
+            if (!SUPABASE_URL || SUPABASE_URL === "URL_SUPABASE_ANDA" || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY === "ANON_KEY_ANDA") {
+                window.hideSpinner();
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Konfigurasi Supabase Belum Diisi',
+                    text: 'Silakan isi SUPABASE_URL dan SUPABASE_ANON_KEY pada kode aplikasi, atau ubah IS_PREVIEW = true untuk mode uji coba.'
+                });
+                return;
+            }
+
+            try {
+                supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                await autoSetupDatabase();
+                await refreshAllData();
+            } catch (err) {
+                console.error('Supabase Init Error:', err);
+                window.toast('Gagal terhubung ke Supabase', 'error');
+            } finally {
+                window.hideSpinner();
+            }
+        }
+
+        initApp();
+    </script>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 z-[100] glass flex items-center justify-center">
+        <div class="flex flex-col items-center">
+            <div class="stat-icon !w-16 !h-16 !rounded-full mb-4"><i class="fas fa-circle-notch fa-spin text-2xl"></i></div>
+            <h2 class="text-base font-bold" style="color:var(--ink)">Memuat Sistem LMS...</h2>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="fixed inset-0 z-50 overflow-y-auto">
+        <div class="min-h-full flex items-center justify-center p-4">
+            <div class="login-card glass w-full max-w-md">
+                <div class="login-hero">
+                    <div class="logo-ring">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh8NRCSshk6ch6rWy89qOvds1ufZa3cZ8-DVFZLLeDHHBNhM2VMGoY_nopNoemyp4d3r-0diy0bfsUrrxmEPhEmuffTw8TUVnEFUrM0JpzL_e4hU-KvPGz7eoudYHyiwCtEryb6KSEKMLCw8vBt9VJHJgeab9Ro3Xk0R144hiCZgeOTfcHSC17_VFXLgP4h/s519/logo1.png" alt="Logo Yaperi" class="h-14 w-14 object-contain">
+                    </div>
+                    <h1 class="text-2xl font-extrabold tracking-tight">LMS STAI YAPERI</h1>
+                    <p class="text-sm text-white/85 mt-1">Learning Management System</p>
+                </div>
+                <div class="login-body">
+                    <div id="preview-banner" class="hidden mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                        <p class="font-bold mb-1"><i class="fas fa-flask mr-1"></i> Mode Preview Aktif (Data Lokal)</p>
+                        <p>• Mahasiswa: <b>2026001</b> / <b>password</b></p>
+                        <p>• Dosen: <b>dosen1</b> / <b>password</b></p>
+                        <p>• Admin: <b>admin@yaperi.ac.id</b> / <b>admin123</b></p>
+                    </div>
+
+                    <h2 class="text-lg font-extrabold" style="color:var(--ink)">Sign in</h2>
+                    <p class="text-xs mb-4" style="color:var(--muted)">Pilih peran Anda lalu masuk ke akun.</p>
+
+                    <div class="role-tabs mb-5">
+                        <button type="button" onclick="setLoginRole('student')" id="tab-student" class="role-tab active">Mahasiswa</button>
+                        <button type="button" onclick="setLoginRole('lecturer')" id="tab-lecturer" class="role-tab">Dosen</button>
+                        <button type="button" onclick="setLoginRole('admin')" id="tab-admin" class="role-tab">Admin</button>
+                    </div>
+
+                    <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4 text-left">
+                        <div>
+                            <label id="lbl-username" class="block text-xs font-bold mb-1.5 ml-1" style="color:var(--ink)">NIM</label>
+                            <div class="input-wrap">
+                                <i id="icon-username" class="fas fa-id-card"></i>
+                                <input type="text" id="login-username" required class="glass-input" placeholder="Masukkan NIM Anda">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1.5 ml-1" style="color:var(--ink)">Password</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="login-password" required class="glass-input" placeholder="••••••••">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full glass-btn mt-2">Masuk Sistem <i class="fas fa-arrow-right ml-2"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="main-app" class="hidden flex h-screen w-full">
+        <!-- Responsive Navigation Bar -->
+        <nav id="app-nav" class="glass z-40
+                                 md:flex md:flex-col md:w-64 md:m-4 md:rounded-3xl md:p-4 md:static md:h-auto
+                                 fixed bottom-3 left-3 right-3 w-auto rounded-3xl p-2 md:p-4 flex flex-row items-center justify-between">
+            <div class="hidden md:flex items-center gap-3 mb-8 px-2">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh8NRCSshk6ch6rWy89qOvds1ufZa3cZ8-DVFZLLeDHHBNhM2VMGoY_nopNoemyp4d3r-0diy0bfsUrrxmEPhEmuffTw8TUVnEFUrM0JpzL_e4hU-KvPGz7eoudYHyiwCtEryb6KSEKMLCw8vBt9VJHJgeab9Ro3Xk0R144hiCZgeOTfcHSC17_VFXLgP4h/s519/logo1.png" alt="Logo" class="w-10 h-10 object-contain drop-shadow-md">
+                <div>
+                    <h2 class="font-extrabold leading-tight" style="color:var(--ink)">STAI YAPERI</h2>
+                    <p class="text-[10px] uppercase tracking-wider font-bold" style="color:var(--sky)" id="sidebar-role-label">Mahasiswa</p>
+                </div>
+            </div>
+
+            <div id="menu-container" class="flex md:flex-col flex-row w-full justify-around md:justify-start gap-1 md:gap-0 overflow-x-auto no-scrollbar"></div>
+
+            <!-- Tombol Keluar khusus Desktop -->
+            <div class="hidden md:block mt-auto pt-4 border-t" style="border-color:var(--line)">
+                <a onclick="logout()" class="nav-item text-red-600 hover:text-red-700 hover:bg-red-50/50"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+            </div>
+        </nav>
+
+        <main class="flex-1 flex flex-col h-full overflow-hidden relative">
+            <header class="hero-header mx-4 mt-4 mb-2 px-5 py-4 rounded-3xl flex justify-between items-center z-30 shadow-lg">
+                <div class="min-w-0">
+                    <p class="text-xs text-white/80 font-medium">Halo, <span id="header-user-name" class="font-bold text-white">User Name</span></p>
+                    <h1 id="page-title" class="text-xl font-extrabold text-white truncate">Dashboard</h1>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="manualSync()" class="avatar-btn w-10 h-10 rounded-full flex items-center justify-center cursor-pointer" title="Segarkan Data">
+                        <i class="fas fa-sync-alt text-sm"></i>
+                    </button>
+                    <div class="avatar-btn w-11 h-11 rounded-full flex items-center justify-center cursor-pointer" onclick="logout()" title="Keluar">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </div>
+                </div>
+            </header>
+            <div id="content-area" class="flex-1 overflow-y-auto p-4 pb-28 md:pb-4 scroll-smooth"></div>
+        </main>
+    </div>
+
+    <script>
+        let currentRoleLogin = 'student';
+        let currentView = 'dashboard';
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function setLoginRole(role) {
+            currentRoleLogin = role;
+            ['student', 'lecturer', 'admin'].forEach(r => {
+                const btn = document.getElementById(`tab-${r}`);
+                btn.className = (r === role) ? "role-tab active" : "role-tab";
+            });
+            const lbl = document.getElementById('lbl-username');
+            const inp = document.getElementById('login-username');
+            const ico = document.getElementById('icon-username');
+
+            if (role === 'student') {
+                lbl.innerText = 'NIM';
+                inp.type = 'text';
+                inp.placeholder = 'Masukkan NIM Anda';
+                ico.className = 'fas fa-id-card';
+            } else if (role === 'lecturer') {
+                lbl.innerText = 'Username Dosen';
+                inp.type = 'text';
+                inp.placeholder = 'Masukkan Username Dosen';
+                ico.className = 'fas fa-user-tie';
+            } else {
+                lbl.innerText = 'Email Admin';
+                inp.type = 'email';
+                inp.placeholder = 'admin@domain.com';
+                ico.className = 'fas fa-envelope';
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('login-username').value.trim();
+            const pass = document.getElementById('login-password').value;
+
+            window.showSpinner();
+            try {
+                if (currentRoleLogin === 'admin') {
+                    const res = await window.sbAdminLogin(user, pass);
+                    if (res.ok) {
+                        window.AppState.user = { role: 'admin', data: res.user };
+                        await window.refreshAllData();
+                        loginSuccess();
+                    } else {
+                        window.toast(res.message || 'Login Admin Gagal', 'error');
+                    }
+                } else if (currentRoleLogin === 'lecturer') {
+                    if (!window.AppConfig.IS_PREVIEW && window.AppState.lecturers.length === 0) {
+                        await window.refreshAllData();
+                    }
+                    const doc = window.AppState.lecturers.find(l => l.username === user && l.password === pass);
+                    if (doc) {
+                        window.AppState.user = { role: 'lecturer', data: doc };
+                        loginSuccess();
+                    } else {
+                        window.toast('Username atau Password Dosen salah', 'error');
+                    }
+                } else if (currentRoleLogin === 'student') {
+                    if (!window.AppConfig.IS_PREVIEW && window.AppState.students.length === 0) {
+                        await window.refreshAllData();
+                    }
+                    const doc = window.AppState.students.find(s => s.nim === user && s.password === pass);
+                    if (doc) {
+                        window.AppState.user = { role: 'student', data: doc };
+                        loginSuccess();
+                    } else {
+                        window.toast('NIM atau Password Mahasiswa salah', 'error');
+                    }
+                }
+            } finally {
+                window.hideSpinner();
+            }
+        }
+
+        function loginSuccess() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('app-nav').style.display = 'flex';
+
+            document.getElementById('header-user-name').innerText = window.AppState.user.data.full_name;
+            const roleLabels = { admin: 'Administrator', lecturer: 'Dosen', student: 'Mahasiswa' };
+            document.getElementById('sidebar-role-label').innerText = roleLabels[window.AppState.user.role] || window.AppState.user.role;
+            buildMenu();
+            navigate('dashboard');
+        }
+
+        async function logout() {
+            if (window.AppState.user && window.AppState.user.role === 'admin') {
+                await window.sbAdminLogout();
+            }
+            window.AppState.user = null;
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('login-form').reset();
+            setLoginRole(currentRoleLogin);
+        }
+
+        async function manualSync() {
+            window.showSpinner();
+            await window.refreshAllData();
+            window.hideSpinner();
+            window.toast('Data berhasil diperbarui');
+        }
+
+        const Menus = {
+            admin: [
+                { id: 'dashboard', icon: 'fa-chart-pie', label: 'Dashboard' },
+                { id: 'lecturers', icon: 'fa-chalkboard-user', label: 'Dosen' },
+                { id: 'students', icon: 'fa-users', label: 'Mahasiswa' },
+                { id: 'courses', icon: 'fa-book', label: 'Mata Kuliah' },
+                { id: 'rekap_dosen', icon: 'fa-user-check', label: 'Absensi Dosen' }
+            ],
+            lecturer: [
+                { id: 'dashboard', icon: 'fa-chart-pie', label: 'Beranda' },
+                { id: 'materials', icon: 'fa-folder-open', label: 'Materi' },
+                { id: 'assignments', icon: 'fa-clipboard-list', label: 'Tugas & Nilai' },
+                { id: 'rekap_mahasiswa', icon: 'fa-users-viewfinder', label: 'Absensi Siswa' }
+            ],
+            student: [
+                { id: 'dashboard', icon: 'fa-chart-pie', label: 'Beranda' },
+                { id: 'my_courses', icon: 'fa-book-reader', label: 'Materi' },
+                { id: 'my_tasks', icon: 'fa-pen-to-square', label: 'Tugas & Nilai' }
+            ]
+        };
+
+        function buildMenu() {
+            const container = document.getElementById('menu-container');
+            container.innerHTML = '';
+            Menus[window.AppState.user.role].forEach(m => {
+                const el = document.createElement('a');
+                el.className = `nav-item ${currentView === m.id ? 'active' : ''}`;
+                el.onclick = () => navigate(m.id, m.label);
+                el.innerHTML = `<i class="fas ${m.icon}"></i> <span class="hidden md:inline">${m.label}</span><span class="md:hidden text-[10px] mt-1">${m.label}</span>`;
+                container.appendChild(el);
+            });
+
+            const mobLogout = document.createElement('a');
+            mobLogout.className = 'nav-item text-red-500 hide-on-desktop flex flex-col items-center justify-center shrink-0';
+            mobLogout.onclick = logout;
+            mobLogout.innerHTML = `<i class="fas fa-sign-out-alt"></i> <span class="text-[10px] mt-1">Keluar</span>`;
+            container.appendChild(mobLogout);
+        }
+
+        function navigate(viewId, title = 'Dashboard') {
+            currentView = viewId;
+            document.getElementById('page-title').innerText = title;
+            buildMenu();
+            renderCurrentView();
+        }
+
+        function renderCurrentView() {
+            const area = document.getElementById('content-area');
+            area.innerHTML = '';
+            const role = window.AppState.user.role;
+            if (role === 'admin') renderAdminViews(area, currentView);
+            else if (role === 'lecturer') renderLecturerViews(area, currentView);
+            else if (role === 'student') renderStudentViews(area, currentView);
+        }
+
+        // =========================================================================
+        // ADMIN VIEWS & MODALS
+        // =========================================================================
+        function renderAdminViews(container, view) {
+            const state = window.AppState;
+            if (view === 'dashboard') {
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="glass-card p-5 flex items-center gap-4">
+                            <div class="stat-icon"><i class="fas fa-chalkboard-user"></i></div>
+                            <div><p class="text-xs font-semibold" style="color:var(--muted)">Total Dosen</p><h3 class="text-3xl font-extrabold text-primary">${state.lecturers.length}</h3></div>
+                        </div>
+                        <div class="glass-card p-5 flex items-center gap-4">
+                            <div class="stat-icon"><i class="fas fa-users"></i></div>
+                            <div><p class="text-xs font-semibold" style="color:var(--muted)">Total Mahasiswa</p><h3 class="text-3xl font-extrabold text-primary">${state.students.length}</h3></div>
+                        </div>
+                        <div class="glass-card p-5 flex items-center gap-4">
+                            <div class="stat-icon green"><i class="fas fa-book"></i></div>
+                            <div><p class="text-xs font-semibold" style="color:var(--muted)">Mata Kuliah</p><h3 class="text-3xl font-extrabold text-secondary">${state.courses.length}</h3></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-around mt-6">
+                        <div class="quick-tile" onclick="navigate('lecturers','Dosen')"><div class="stat-icon"><i class="fas fa-chalkboard-user"></i></div>Dosen</div>
+                        <div class="quick-tile" onclick="navigate('students','Mahasiswa')"><div class="stat-icon"><i class="fas fa-users"></i></div>Mahasiswa</div>
+                        <div class="quick-tile" onclick="navigate('courses','Mata Kuliah')"><div class="stat-icon green"><i class="fas fa-book"></i></div>Mata Kuliah</div>
+                    </div>
+                `;
+            } else if (view === 'lecturers') {
+                container.innerHTML = `
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-lg font-bold">Data Dosen</h2>
+                        <div class="flex gap-2">
+                            <button onclick="adminModals.showLecturer()" class="glass-btn text-sm py-2 px-4"><i class="fas fa-plus mr-1"></i> Tambah Dosen</button>
+                            <button onclick="adminModals.importExcel('lecturers')" class="glass-btn !bg-green-500 text-sm py-2 px-4"><i class="fas fa-file-excel mr-1"></i> Import Excel</button>
+                        </div>
+                    </div>
+                    <div class="glass-card overflow-hidden overflow-x-auto">
+                        <table class="w-full text-left text-sm min-w-[500px]">
+                            <thead class="bg-white/50 border-b border-white/50">
+                                <tr><th class="p-4">Username</th><th class="p-4">Nama Lengkap</th><th class="p-4">Aksi</th></tr>
+                            </thead>
+                            <tbody>
+                                ${state.lecturers.map(l => `
+                                    <tr class="border-b border-white/20 hover:bg-white/30 transition-colors">
+                                        <td class="p-4 font-semibold text-primary">${escapeHtml(l.username)}</td>
+                                        <td class="p-4">${escapeHtml(l.full_name)}</td>
+                                        <td class="p-4">
+                                            <button onclick="adminModals.showLecturer('${l.id}')" class="text-blue-500 hover:text-blue-700 mr-3" title="Edit"><i class="fas fa-edit"></i></button>
+                                            <button onclick="window.dbDelete('lecturers', '${l.id}')" class="text-red-500 hover:text-red-700" title="Hapus"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                                ${state.lecturers.length === 0 ? `<tr><td colspan="3" class="text-center p-4 text-gray-500">Belum ada data dosen</td></tr>` : ''}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else if (view === 'students') {
+                const filter = window.adminState.studentFilter;
+                const filteredStudents = filter === 'all' ? state.students : state.students.filter(s => String(s.semester) === filter);
+                container.innerHTML = `
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                        <div class="flex items-center gap-3 w-full md:w-auto">
+                            <h2 class="text-lg font-bold">Data Mahasiswa</h2>
+                            <select onchange="window.setStudentFilter(this.value)" class="glass-input !w-auto !py-1 text-sm bg-white/70">
+                                <option value="all" ${filter === 'all' ? 'selected' : ''}>Semua Semester</option>
+                                <option value="1" ${filter === '1' ? 'selected' : ''}>Semester 1</option>
+                                <option value="2" ${filter === '2' ? 'selected' : ''}>Semester 2</option>
+                                <option value="3" ${filter === '3' ? 'selected' : ''}>Semester 3</option>
+                                <option value="4" ${filter === '4' ? 'selected' : ''}>Semester 4</option>
+                                <option value="5" ${filter === '5' ? 'selected' : ''}>Semester 5</option>
+                                <option value="6" ${filter === '6' ? 'selected' : ''}>Semester 6</option>
+                                <option value="7" ${filter === '7' ? 'selected' : ''}>Semester 7</option>
+                                <option value="8" ${filter === '8' ? 'selected' : ''}>Semester 8</option>
+                            </select>
+                        </div>
+                        <div class="flex gap-2 w-full md:w-auto">
+                            <button onclick="adminModals.showStudent()" class="glass-btn !bg-blue-500 text-sm py-2 px-4 w-full md:w-auto"><i class="fas fa-user-plus mr-1"></i> Tambah</button>
+                            <button onclick="adminModals.importExcel('students')" class="glass-btn !bg-green-500 text-sm py-2 px-4 w-full md:w-auto"><i class="fas fa-file-excel mr-1"></i> Import Excel</button>
+                        </div>
+                    </div>
+                    <div class="glass-card overflow-hidden overflow-x-auto">
+                        <table class="w-full text-left text-sm min-w-[500px]">
+                            <thead class="bg-white/50 border-b border-white/50">
+                                <tr><th class="p-4">NIM</th><th class="p-4">Nama Lengkap</th><th class="p-4">Semester</th><th class="p-4">Aksi</th></tr>
+                            </thead>
+                            <tbody>
+                                ${filteredStudents.map(s => `
+                                    <tr class="border-b border-white/20 hover:bg-white/30 transition-colors">
+                                        <td class="p-4 font-medium">${escapeHtml(s.nim)}</td>
+                                        <td class="p-4">${escapeHtml(s.full_name)}</td>
+                                        <td class="p-4"><span class="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded font-semibold">Smt ${escapeHtml(s.semester || '1')}</span></td>
+                                        <td class="p-4">
+                                            <button onclick="adminModals.showStudent('${s.id}')" class="text-blue-500 hover:text-blue-700 mr-3"><i class="fas fa-edit"></i></button>
+                                            <button onclick="window.dbDelete('students', '${s.id}')" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                                ${filteredStudents.length === 0 ? `<tr><td colspan="4" class="text-center p-4 text-gray-500">Tidak ada data mahasiswa</td></tr>` : ''}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else if (view === 'courses') {
+                const filter = window.adminState.courseFilter;
+                const filteredCourses = filter === 'all' ? state.courses : state.courses.filter(c => String(c.semester) === filter);
+                container.innerHTML = `
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                        <div class="flex items-center gap-3 w-full md:w-auto">
+                            <h2 class="text-lg font-bold">Data Mata Kuliah</h2>
+                            <select onchange="window.setCourseFilter(this.value)" class="glass-input !w-auto !py-1 text-sm bg-white/70">
+                                <option value="all" ${filter === 'all' ? 'selected' : ''}>Semua Semester</option>
+                                <option value="1" ${filter === '1' ? 'selected' : ''}>Semester 1</option>
+                                <option value="2" ${filter === '2' ? 'selected' : ''}>Semester 2</option>
+                                <option value="3" ${filter === '3' ? 'selected' : ''}>Semester 3</option>
+                                <option value="4" ${filter === '4' ? 'selected' : ''}>Semester 4</option>
+                                <option value="5" ${filter === '5' ? 'selected' : ''}>Semester 5</option>
+                                <option value="6" ${filter === '6' ? 'selected' : ''}>Semester 6</option>
+                                <option value="7" ${filter === '7' ? 'selected' : ''}>Semester 7</option>
+                                <option value="8" ${filter === '8' ? 'selected' : ''}>Semester 8</option>
+                            </select>
+                        </div>
+                        <div class="flex gap-2 w-full md:w-auto">
+                            <button onclick="adminModals.showCourse()" class="glass-btn text-sm py-2 px-4 w-full md:w-auto"><i class="fas fa-plus mr-1"></i> Tambah Matkul</button>
+                            <button onclick="adminModals.importExcel('courses')" class="glass-btn !bg-green-500 text-sm py-2 px-4 w-full md:w-auto"><i class="fas fa-file-excel mr-1"></i> Import Excel</button>
+                        </div>
+                    </div>
+                    <div class="glass-card overflow-hidden overflow-x-auto">
+                        <table class="w-full text-left text-sm min-w-[500px]">
+                            <thead class="bg-white/50 border-b border-white/50">
+                                <tr><th class="p-4">Mata Kuliah</th><th class="p-4">Dosen Pengampu</th><th class="p-4">Semester</th><th class="p-4">Aksi</th></tr>
+                            </thead>
+                            <tbody>
+                                ${filteredCourses.map(c => {
+                                    const dosen = state.lecturers.find(l => l.id === c.lecturer_id);
+                                    return `
+                                    <tr class="border-b border-white/20 hover:bg-white/30 transition-colors">
+                                        <td class="p-4 font-medium">${escapeHtml(c.course_name)}</td>
+                                        <td class="p-4">${dosen ? escapeHtml(dosen.full_name) : '-'}</td>
+                                        <td class="p-4"><span class="bg-purple-100 text-purple-700 text-xs px-2 py-1 rounded font-semibold">Smt ${escapeHtml(c.semester || '1')}</span></td>
+                                        <td class="p-4"><button onclick="window.dbDelete('courses', '${c.id}')" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button></td>
+                                    </tr>`;
+                                }).join('')}
+                                ${filteredCourses.length === 0 ? `<tr><td colspan="4" class="text-center p-4 text-gray-500">Tidak ada data mata kuliah</td></tr>` : ''}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else if (view === 'rekap_dosen') {
+                const sortedAttendance = [...state.lecturerAttendances].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                container.innerHTML = `
+                    <div class="flex justify-between items-center mb-6"><h2 class="text-lg font-bold">Log Aktivitas & Kehadiran Dosen</h2></div>
+                    <div class="glass-card overflow-hidden overflow-x-auto">
+                        <table class="w-full text-left text-sm min-w-[600px]">
+                            <thead class="bg-white/50 border-b border-white/50">
+                                <tr><th class="p-4">Waktu</th><th class="p-4">Nama Dosen</th><th class="p-4">Mata Kuliah</th><th class="p-4">Aktivitas</th></tr>
+                            </thead>
+                            <tbody>
+                                ${sortedAttendance.map(a => {
+                                    const dosen = state.lecturers.find(l => l.id === a.lecturer_id);
+                                    const mk = state.courses.find(c => c.id === a.course_id);
+                                    const date = new Date(a.timestamp).toLocaleString('id-ID');
+                                    return `
+                                    <tr class="border-b border-white/20 hover:bg-white/30 transition-colors">
+                                        <td class="p-4 text-xs text-gray-500">${date}</td>
+                                        <td class="p-4 font-medium text-primary">${dosen ? escapeHtml(dosen.full_name) : 'Unknown'}</td>
+                                        <td class="p-4">${mk ? escapeHtml(mk.course_name) : '-'}</td>
+                                        <td class="p-4"><span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-semibold">${escapeHtml(a.activity_type)}</span></td>
+                                    </tr>`;
+                                }).join('')}
+                                ${sortedAttendance.length === 0 ? `<tr><td colspan="4" class="p-4 text-center text-gray-500">Belum ada aktivitas tercatat</td></tr>` : ''}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+        }
+
+        const importCfg = {
+            lecturers: { title: 'Dosen', cols: ['Username', 'Nama Lengkap', 'Password'], sample: ['dosen2', 'Dr. Siti Aminah, M.Pd.', 'rahasia123'],
+                alias: [['username', 'user'], ['nama lengkap', 'nama', 'nama dosen'], ['password', 'sandi', 'kata sandi']],
+                note: 'Username yang sudah terdaftar akan dilewati.' },
+            students: { title: 'Mahasiswa', cols: ['NIM', 'Nama Lengkap', 'Password', 'Semester'], sample: ['2026002', 'Andi Syahputra', 'pass123', '3'],
+                alias: [['nim'], ['nama lengkap', 'nama', 'nama mahasiswa'], ['password', 'sandi', 'kata sandi'], ['semester', 'smt']],
+                note: 'NIM yang sudah terdaftar akan dilewati. Semester 1-8 (kosong = 1).' },
+            courses: { title: 'Mata Kuliah', cols: ['Mata Kuliah', 'Username Dosen', 'Semester'], sample: ['Pengantar Sistem Informasi', 'dosen1', '1'],
+                alias: [['mata kuliah', 'matkul', 'nama mata kuliah'], ['username dosen', 'dosen', 'username', 'nama dosen'], ['semester', 'smt']],
+                note: 'Dosen harus sudah terdaftar (isi dengan username atau nama lengkap dosen). Semester 1-8 (kosong = 1).' }
+        };
+
+        const adminModals = {
+            showLecturer: (lecId = null) => {
+                let l = { username: '', full_name: '', password: '' };
+                if (lecId) l = window.AppState.lecturers.find(x => x.id === lecId) || l;
+
+                Swal.fire({
+                    title: lecId ? 'Edit Data Dosen' : 'Tambah Dosen',
+                    html: `
+                        <input id="swal-user" class="swal2-input w-full ml-0 mb-3" placeholder="Username Login Dosen" value="${escapeHtml(l.username)}" ${lecId ? 'readonly' : ''}>
+                        <input id="swal-name" class="swal2-input w-full ml-0 mb-3" placeholder="Nama Lengkap & Gelar" value="${escapeHtml(l.full_name)}">
+                        <input id="swal-pass" class="swal2-input w-full ml-0" placeholder="Password Login" value="${escapeHtml(l.password)}">
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: 'Simpan',
+                    preConfirm: () => {
+                        const username = document.getElementById('swal-user').value.trim();
+                        const full_name = document.getElementById('swal-name').value.trim();
+                        const password = document.getElementById('swal-pass').value.trim();
+                        if (!username || !full_name || !password) {
+                            Swal.showValidationMessage('Semua kolom wajib diisi!');
+                            return false;
+                        }
+                        return { username, full_name, password };
+                    }
+                }).then(async (res) => {
+                    if (res.isConfirmed) {
+                        if (lecId) {
+                            await window.dbUpdate('lecturers', lecId, res.value);
+                            window.toast('Data dosen diperbarui!');
+                        } else {
+                            const exists = window.AppState.lecturers.find(x => x.username.toLowerCase() === res.value.username.toLowerCase());
+                            if (exists) return window.toast('Username dosen sudah terdaftar!', 'error');
+                            await window.dbAdd('lecturers', res.value);
+                            window.toast('Dosen berhasil ditambahkan!');
+                        }
+                    }
+                });
+            },
+            showStudent: (stuId = null) => {
+                let s = { nim: '', full_name: '', password: '', semester: '1' };
+                if (stuId) s = window.AppState.students.find(x => x.id === stuId) || s;
+
+                const semOptions = ['1','2','3','4','5','6','7','8'].map(num =>
+                    `<option value="${num}" ${String(s.semester) === num ? 'selected' : ''}>Semester ${num}</option>`
+                ).join('');
+
+                Swal.fire({
+                    title: stuId ? 'Edit Mahasiswa' : 'Tambah Mahasiswa',
+                    html: `
+                        <input id="swal-nim" class="swal2-input w-full ml-0 mb-3" placeholder="NIM" value="${escapeHtml(s.nim)}" ${stuId ? 'readonly' : ''}>
+                        <input id="swal-name" class="swal2-input w-full ml-0 mb-3" placeholder="Nama Lengkap" value="${escapeHtml(s.full_name)}">
+                        <input id="swal-pass" class="swal2-input w-full ml-0 mb-3" placeholder="Password" value="${escapeHtml(s.password)}">
+                        <select id="swal-sem" class="swal2-select w-full ml-0" style="display:flex;">${semOptions}</select>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: 'Simpan',
+                    preConfirm: () => {
+                        const nim = document.getElementById('swal-nim').value.trim();
+                        const full_name = document.getElementById('swal-name').value.trim();
+                        const password = document.getElementById('swal-pass').value.trim();
+                        const semester = document.getElementById('swal-sem').value;
+                        if (!nim || !full_name || !password) {
+                            Swal.showValidationMessage('NIM, Nama, dan Password wajib diisi!');
+                            return false;
+                        }
+                        return { nim, full_name, password, semester };
+                    }
+                }).then(async (res) => {
+                    if (res.isConfirmed) {
+                        if (stuId) {
+                            await window.dbUpdate('students', stuId, res.value);
+                            window.toast('Data mahasiswa diperbarui!');
+                        } else {
+                            const exists = window.AppState.students.find(x => x.nim === res.value.nim);
+                            if (exists) return window.toast('NIM sudah terdaftar!', 'error');
+                            await window.dbAdd('students', res.value);
+                            window.toast('Mahasiswa berhasil ditambahkan!');
+                        }
+                    }
+                });
+            },
+            showCourse: () => {
+                const options = window.AppState.lecturers.map(l => `<option value="${l.id}">${escapeHtml(l.full_name)} (${escapeHtml(l.username)})</option>`).join('');
+                const semOptions = ['1','2','3','4','5','6','7','8'].map(num => `<option value="${num}">Semester ${num}</option>`).join('');
+
+                Swal.fire({
+                    title: 'Tambah Mata Kuliah',
+                    html: `
+                        <input id="swal-cname" class="swal2-input w-full ml-0 mb-3" placeholder="Nama Mata Kuliah">
+                        <select id="swal-ldos" class="swal2-select w-full mb-3 ml-0" style="display:flex;">
+                            <option value="" disabled selected>-- Pilih Dosen Pengampu --</option>${options}
+                        </select>
+                        <select id="swal-csem" class="swal2-select w-full ml-0" style="display:flex;">${semOptions}</select>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: 'Simpan',
+                    preConfirm: () => {
+                        const course_name = document.getElementById('swal-cname').value.trim();
+                        const lecturer_id = document.getElementById('swal-ldos').value;
+                        const semester = document.getElementById('swal-csem').value;
+                        if (!course_name || !lecturer_id) {
+                            Swal.showValidationMessage('Nama Mata Kuliah dan Dosen wajib dipilih!');
+                            return false;
+                        }
+                        return { course_name, lecturer_id, semester };
+                    }
+                }).then(async (res) => {
+                    if (res.isConfirmed) {
+                        await window.dbAdd('courses', res.value);
+                        window.toast('Mata kuliah berhasil ditambahkan!');
+                    }
+                });
+            },
+            downloadTemplate: (type) => {
+                if (typeof XLSX === 'undefined') return window.toast('Library Excel belum termuat, cek koneksi internet', 'error');
+                const cfg = importCfg[type];
+                const ws = XLSX.utils.aoa_to_sheet([cfg.cols, cfg.sample]);
+                ws['!cols'] = cfg.cols.map(() => ({ wch: 28 }));
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Data');
+                XLSX.writeFile(wb, 'template_import_' + type + '.xlsx');
+            },
+            parseImport: (type, rows) => {
+                const S = window.AppState, cfg = importCfg[type];
+                const norm = v => String(v ?? '').trim().toLowerCase();
+                let data = rows.map((r, i) => ({ r, line: i + 1 })).filter(x => x.r.some(c => String(c).trim() !== ''));
+                let map = cfg.cols.map((_, i) => i);
+                if (data.length) {
+                    const head = data[0].r.map(norm);
+                    const found = cfg.alias.map(a => head.findIndex(h => a.includes(h)));
+                    if (found[0] !== -1) { map = found.map((f, i) => f === -1 ? i : f); data = data.slice(1); }
+                }
+                const ok = [], dup = [], err = [], seen = new Set();
+                data.forEach(({ r, line }) => {
+                    const v = map.map(ci => String(r[ci] ?? '').trim());
+                    const bad = (msg) => err.push({ line, msg });
+                    if (type === 'lecturers') {
+                        const [username, full_name, password] = v;
+                        if (!username || !full_name || !password) return bad('Username, Nama, dan Password wajib diisi');
+                        const key = username.toLowerCase();
+                        if (seen.has(key) || S.lecturers.some(l => l.username.toLowerCase() === key)) return dup.push({ line });
+                        seen.add(key); ok.push({ line, row: { username, full_name, password }, label: `${username} - ${full_name}` });
+                    } else if (type === 'students') {
+                        const [nim, full_name, password, semRaw] = v;
+                        if (!nim || !full_name || !password) return bad('NIM, Nama, dan Password wajib diisi');
+                        const semester = (semRaw.match(/\d+/) || ['1'])[0];
+                        if (+semester < 1 || +semester > 8) return bad('Semester harus 1-8');
+                        if (seen.has(nim) || S.students.some(s => String(s.nim) === nim)) return dup.push({ line });
+                        seen.add(nim); ok.push({ line, row: { nim, full_name, password, semester }, label: `${nim} - ${full_name} (Smt ${semester})` });
+                    } else {
+                        const [course_name, dos, semRaw] = v;
+                        if (!course_name || !dos) return bad('Mata Kuliah dan Dosen wajib diisi');
+                        const semester = (semRaw.match(/\d+/) || ['1'])[0];
+                        if (+semester < 1 || +semester > 8) return bad('Semester harus 1-8');
+                        const lec = S.lecturers.find(l => l.username.toLowerCase() === dos.toLowerCase()) || S.lecturers.find(l => l.full_name.toLowerCase() === dos.toLowerCase());
+                        if (!lec) return bad(`Dosen "${dos}" tidak ditemukan`);
+                        const key = course_name.toLowerCase() + '|' + lec.id + '|' + semester;
+                        if (seen.has(key) || S.courses.some(c => c.course_name.toLowerCase() === course_name.toLowerCase() && c.lecturer_id === lec.id && String(c.semester) === semester)) return dup.push({ line });
+                        seen.add(key); ok.push({ line, row: { course_name, lecturer_id: lec.id, semester }, label: `${course_name} - ${lec.full_name} (Smt ${semester})` });
+                    }
+                });
+                return { ok, dup, err };
+            },
+            importExcel: (type) => {
+                const cfg = importCfg[type];
+                Swal.fire({
+                    title: 'Import ' + cfg.title + ' dari Excel',
+                    html: `
+                        <div class="text-left text-sm text-gray-600 mb-3 bg-blue-50 p-3 rounded-xl">
+                            <p><b>Urutan kolom:</b> ${cfg.cols.join(' | ')}</p>
+                            <p class="mt-1 text-xs">Baris pertama boleh berupa judul kolom. ${cfg.note}</p>
+                            <button type="button" onclick="adminModals.downloadTemplate('${type}')" class="mt-2 text-xs font-bold text-blue-600 underline"><i class="fas fa-download mr-1"></i>Unduh template Excel</button>
+                            ${type === 'students' ? `<button type="button" onclick="Swal.close(); adminModals.importStudents()" class="mt-2 ml-3 text-xs font-bold text-gray-500 underline">Atau tempel dari Excel</button>` : ''}
+                        </div>
+                        <input type="file" id="swal-xlsx" accept=".xlsx,.xls,.csv" class="text-xs w-full file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-green-600 file:text-white cursor-pointer">
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: 'Baca File',
+                    preConfirm: async () => {
+                        const f = document.getElementById('swal-xlsx').files[0];
+                        if (!f) { Swal.showValidationMessage('Pilih file Excel terlebih dahulu'); return false; }
+                        if (typeof XLSX === 'undefined') { Swal.showValidationMessage('Library Excel belum termuat, cek koneksi internet'); return false; }
+                        try {
+                            const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+                            const ws = wb.Sheets[wb.SheetNames[0]];
+                            return adminModals.parseImport(type, XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' }));
+                        } catch (e) {
+                            console.error(e);
+                            Swal.showValidationMessage('File tidak bisa dibaca. Pastikan formatnya .xlsx, .xls, atau .csv');
+                            return false;
+                        }
+                    }
+                }).then(async (res) => {
+                    if (!res.isConfirmed) return;
+                    const { ok, dup, err } = res.value;
+                    const errList = err.slice(0, 5).map(e => `<li>Baris ${e.line}: ${escapeHtml(e.msg)}</li>`).join('') + (err.length > 5 ? `<li>...dan ${err.length - 5} lainnya</li>` : '');
+                    const prev = ok.slice(0, 5).map(o => `<li>${escapeHtml(o.label)}</li>`).join('') + (ok.length > 5 ? `<li>...dan ${ok.length - 5} lainnya</li>` : '');
+                    const c = await Swal.fire({
+                        title: 'Konfirmasi Import',
+                        html: `<div class="text-left text-sm">
+                            <p><b class="text-green-600">${ok.length}</b> data siap diimport, <b class="text-amber-600">${dup.length}</b> duplikat dilewati, <b class="text-red-600">${err.length}</b> baris bermasalah.</p>
+                            ${prev ? `<ul class="list-disc ml-5 mt-2 text-xs text-gray-600">${prev}</ul>` : ''}
+                            ${errList ? `<p class="mt-3 font-bold text-red-600 text-xs">Baris bermasalah (tidak diimport):</p><ul class="list-disc ml-5 text-xs text-red-600">${errList}</ul>` : ''}
+                        </div>`,
+                        showConfirmButton: ok.length > 0,
+                        confirmButtonText: `Import ${ok.length} Data`,
+                        showCancelButton: true,
+                        cancelButtonText: ok.length > 0 ? 'Batal' : 'Tutup'
+                    });
+                    if (!c.isConfirmed) return;
+                    window.showSpinner();
+                    const r = await window.dbBulkAdd(importCfg[type] && ({ lecturers: 'lecturers', students: 'students', courses: 'courses' })[type], ok.map(o => o.row));
+                    window.hideSpinner();
+                    if (r.ok) window.toast(`Berhasil mengimport ${r.count} data ${cfg.title.toLowerCase()}!`);
+                    else window.toast(`Gagal setelah ${r.count} data: ${r.message}`, 'error');
+                });
+            },
+            importStudents: () => {
+                Swal.fire({
+                    title: 'Import Data Mahasiswa',
+                    html: `
+                        <div class="text-left text-sm text-gray-600 mb-4 bg-blue-50 p-3 rounded-xl">
+                            <p><b>Format Copy-Paste Excel (4 Kolom):</b><br>NIM | Nama Lengkap | Password | Semester</p>
+                            <p class="mt-1 text-xs">Sistem otomatis mengabaikan NIM yang sudah terdaftar.</p>
+                        </div>
+                        <textarea id="swal-import" class="swal2-textarea w-full ml-0 h-40 text-sm" placeholder="Contoh:&#10;2026002&#9;Andi Syahputra&#9;pass123&#9;3"></textarea>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: 'Mulai Import',
+                    preConfirm: () => document.getElementById('swal-import').value
+                }).then(async (res) => {
+                    if (res.isConfirmed && res.value) {
+                        const lines = res.value.trim().split('\n');
+                        let successCount = 0;
+                        let duplicateCount = 0;
+                        window.showSpinner();
+                        for (let line of lines) {
+                            const parts = line.split(/\t|,/);
+                            if (parts.length >= 3) {
+                                const nim = parts[0].trim();
+                                if (!nim) continue;
+                                if (window.AppState.students.find(s => s.nim === nim)) {
+                                    duplicateCount++;
+                                } else {
+                                    await window.dbAdd('students', {
+                                        nim: nim,
+                                        full_name: parts[1].trim(),
+                                        password: parts[2].trim(),
+                                        semester: (parts[3] || '1').trim()
+                                    });
+                                    successCount++;
+                                }
+                            }
+                        }
+                        window.hideSpinner();
+                        window.toast(`Selesai! ${successCount} berhasil, ${duplicateCount} duplikat diabaikan.`);
+                    }
+                });
+            }
+        };
+
+        // =========================================================================
+        // LECTURER VIEWS & ACTIONS (TERMASUK UPLOAD FILE & INPUT NILAI)
+        // =========================================================================
+        function renderLecturerViews(container, view) {
+            const state = window.AppState;
+            const myId = state.user.data.id;
+            const myCourses = state.courses.filter(c => c.lecturer_id === myId);
+
+            if (view === 'dashboard') {
+                container.innerHTML = `
+                    <div class="glass-card p-6 mb-6">
+                        <h2 class="text-xl font-extrabold mb-1">Selamat Datang, ${escapeHtml(state.user.data.full_name)}</h2>
+                        <p style="color:var(--muted)" class="text-sm">Anda mengampu <span class="font-bold text-primary">${myCourses.length}</span> mata kuliah aktif.</p>
+                    </div>
+                    <div class="flex justify-around">
+                        <div class="quick-tile" onclick="navigate('materials','Materi')"><div class="stat-icon"><i class="fas fa-folder-open"></i></div>Materi</div>
+                        <div class="quick-tile" onclick="navigate('assignments','Tugas & Nilai')"><div class="stat-icon green"><i class="fas fa-clipboard-list"></i></div>Tugas & Nilai</div>
+                        <div class="quick-tile" onclick="navigate('rekap_mahasiswa','Absensi Siswa')"><div class="stat-icon"><i class="fas fa-users-viewfinder"></i></div>Absensi</div>
+                    </div>
+                `;
+            } else if (view === 'materials') {
+                const myMats = state.materials.filter(m => myCourses.some(c => c.id === m.course_id));
+                container.innerHTML = `
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-lg font-bold">Materi Perkuliahan</h2>
+                        <button onclick="lecturerActions.showMaterialForm()" class="glass-btn text-sm py-2 px-4"><i class="fas fa-plus mr-1"></i> Terbitkan Materi</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${myMats.map(m => {
+                            const c = state.courses.find(c => c.id === m.course_id);
+                            return `
+                            <div class="glass-card p-5 relative">
+                                <button onclick="lecturerActions.showMaterialForm('${m.id}')" class="absolute top-4 right-12 text-blue-500 hover:text-blue-700" title="Edit Materi"><i class="fas fa-edit"></i></button>
+                                <button onclick="window.dbDelete('materials', '${m.id}')" class="absolute top-4 right-4 text-red-400 hover:text-red-600" title="Hapus Materi"><i class="fas fa-trash"></i></button>
+                                <span class="text-xs font-semibold text-primary bg-blue-100 px-2 py-1 rounded-full">${c ? escapeHtml(c.course_name) : ''} (Smt ${c ? escapeHtml(c.semester) : '-'})</span>
+                                <h3 class="font-bold text-lg mt-2 pr-14">${escapeHtml(m.title)}</h3>
+                                <p class="text-sm text-gray-500 mt-1 line-clamp-2">${escapeHtml(m.content)}</p>
+                                <div class="mt-4 flex flex-wrap gap-2">
+                                    ${m.file_url ? `<a href="${m.file_url}" target="_blank" class="text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg border border-blue-200 font-semibold"><i class="fas fa-file-download mr-1"></i> Unduh / Buka Dokumen</a>` : ''}
+                                    ${m.video_url ? `<span class="text-xs bg-red-50 text-red-600 px-3 py-1.5 rounded-lg border border-red-200 font-semibold"><i class="fab fa-youtube mr-1"></i> Video YouTube</span>` : ''}
+                                </div>
+                            </div>`;
+                        }).join('')}
+                        ${myMats.length === 0 ? `<div class="col-span-full glass-card p-6 text-center text-gray-500">Belum ada materi yang diterbitkan.</div>` : ''}
+                    </div>
+                `;
+            } else if (view === 'assignments') {
+                const myAssign = state.assignments.filter(a => myCourses.some(c => c.id === a.course_id));
+                container.innerHTML = `
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-lg font-bold">Penugasan & Penilaian</h2>
+                        <button onclick="lecturerActions.showAssignmentForm()" class="glass-btn text-sm py-2 px-4"><i class="fas fa-plus mr-1"></i> Buat Tugas</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${myAssign.map(a => {
+                            const c = state.courses.find(c => c.id === a.course_id);
+                            const subCount = state.submissions.filter(s => s.assignment_id === a.id).length;
+                            const gradedCount = state.submissions.filter(s => s.assignment_id === a.id && s.score !== null && s.score !== undefined && s.score !== '').length;
+                            return `
+                            <div class="glass-card p-5 relative border-l-4 border-orange-400">
+                                <button onclick="lecturerActions.showAssignmentForm('${a.id}')" class="absolute top-4 right-12 text-blue-500 hover:text-blue-700" title="Edit Tugas"><i class="fas fa-edit"></i></button>
+                                <button onclick="window.dbDelete('assignments', '${a.id}')" class="absolute top-4 right-4 text-red-400 hover:text-red-600" title="Hapus Tugas"><i class="fas fa-trash"></i></button>
+                                <span class="text-xs font-semibold text-orange-600 bg-orange-100 px-2 py-1 rounded-full">${c ? escapeHtml(c.course_name) : ''} (Smt ${c ? escapeHtml(c.semester) : '-'})</span>
+                                <h3 class="font-bold text-lg mt-2 pr-14">${escapeHtml(a.title)}</h3>
+                                <p class="text-xs text-red-500 font-semibold mb-2"><i class="far fa-clock"></i> Deadline: ${new Date(a.deadline).toLocaleString('id-ID')}</p>
+                                <p class="text-sm text-gray-500 line-clamp-2">${escapeHtml(a.description)}</p>
+                                <div class="mt-4 pt-3 border-t border-gray-200/50 flex items-center justify-between gap-2 flex-wrap">
+                                    <button onclick="lecturerActions.viewSubmissions('${a.id}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 px-4 rounded-full shadow-sm transition-all">
+                                        <i class="fas fa-check-double mr-1"></i> Periksa & Nilai (${subCount} Masuk • ${gradedCount} Dinilai)
+                                    </button>
+                                </div>
+                            </div>`;
+                        }).join('')}
+                        ${myAssign.length === 0 ? `<div class="col-span-full glass-card p-6 text-center text-gray-500">Belum ada tugas yang dibuat.</div>` : ''}
+                    </div>
+                `;
+            } else if (view === 'rekap_mahasiswa') {
+                const myCourseIds = myCourses.map(c => c.id);
+                const attendances = state.studentAttendances
+                    .filter(a => myCourseIds.includes(a.course_id))
+                    .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                container.innerHTML = `
+                    <div class="flex justify-between items-center mb-6"><h2 class="text-lg font-bold">Rekap Kehadiran Mahasiswa</h2></div>
+                    <div class="glass-card overflow-hidden overflow-x-auto">
+                        <table class="w-full text-left text-sm min-w-[600px]">
+                            <thead class="bg-white/50 border-b border-white/50">
+                                <tr><th class="p-4">Waktu</th><th class="p-4">Nama Mahasiswa</th><th class="p-4">Mata Kuliah</th><th class="p-4">Aktivitas</th></tr>
+                            </thead>
+                            <tbody>
+                                ${attendances.map(a => {
+                                    const mhs = state.students.find(s => s.id === a.student_id);
+                                    const mk = state.courses.find(c => c.id === a.course_id);
+                                    return `
+                                    <tr class="border-b border-white/20 hover:bg-white/30 transition-colors">
+                                        <td class="p-4 text-xs text-gray-500">${new Date(a.timestamp).toLocaleString('id-ID')}</td>
+                                        <td class="p-4 font-medium text-primary">${mhs ? escapeHtml(mhs.full_name) : 'Unknown'}</td>
+                                        <td class="p-4">${mk ? escapeHtml(mk.course_name) : '-'}</td>
+                                        <td class="p-4"><span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-semibold">${escapeHtml(a.activity_type)}</span></td>
+                                    </tr>`;
+                                }).join('')}
+                                ${attendances.length === 0 ? `<tr><td colspan="4" class="p-4 text-center text-gray-500">Belum ada kehadiran mahasiswa tercatat</td></tr>` : ''}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+        }
+
+        const lecturerActions = {
+            viewSubmissions: (assignId) => {
+                const a = window.AppState.assignments.find(x => x.id === assignId);
+                const c = window.AppState.courses.find(x => x.id === a.course_id);
+                const subs = window.AppState.submissions.filter(s => s.assignment_id === assignId);
+
+                let html = `
+                    <button onclick="navigate('assignments', 'Tugas & Nilai')" class="mb-4 text-gray-600 hover:text-primary font-semibold transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i> Kembali ke Daftar Tugas
+                    </button>
+                    <div class="glass-card p-6 mb-6">
+                        <span class="text-xs font-bold text-orange-600 bg-orange-100 px-2.5 py-1 rounded-full">${c ? escapeHtml(c.course_name) : ''}</span>
+                        <h2 class="text-xl font-extrabold mt-2 mb-1">${escapeHtml(a.title)}</h2>
+                        <p class="text-sm text-gray-500">${subs.length} Mahasiswa telah mengumpulkan tugas ini</p>
+                    </div>
+                    <div class="space-y-4">
+                `;
+
+                if (subs.length === 0) {
+                    html += `<div class="glass-card p-8 text-center text-gray-500">Belum ada mahasiswa yang mengumpulkan tugas ini.</div>`;
+                } else {
+                    subs.forEach(s => {
+                        const mhs = window.AppState.students.find(x => x.id === s.student_id);
+                        const time = new Date(s.submitted_at).toLocaleString('id-ID');
+
+                        let answerText = escapeHtml(s.answer || '');
+                        const urlRegex = /(https?:\/\/[^\s]+)/g;
+                        let displayAnswer = answerText.replace(urlRegex, function (url) {
+                            return `<a href="${url}" target="_blank" class="text-blue-600 underline font-semibold"><i class="fas fa-external-link-alt text-[10px]"></i> Buka Tautan</a>`;
+                        });
+
+                        const hasScore = s.score !== null && s.score !== undefined && s.score !== '';
+
+                        html += `
+                            <div class="glass-card p-5 border-l-4 ${hasScore ? 'border-green-500' : 'border-blue-500'}">
+                                <div class="flex flex-col md:flex-row justify-between gap-4">
+                                    <div class="flex-1">
+                                        <div class="flex items-center gap-2 flex-wrap mb-1">
+                                            <h3 class="font-bold text-base text-primary">${mhs ? escapeHtml(mhs.full_name) : 'Mahasiswa'}</h3>
+                                            <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded font-medium">NIM: ${mhs ? escapeHtml(mhs.nim) : '-'}</span>
+                                            ${hasScore
+                                                ? `<span class="text-xs bg-green-100 text-green-700 px-2.5 py-0.5 rounded-full font-bold"><i class="fas fa-check-circle mr-1"></i> Nilai: ${s.score}</span>`
+                                                : `<span class="text-xs bg-amber-100 text-amber-700 px-2.5 py-0.5 rounded-full font-semibold">Belum Dinilai</span>`
+                                            }
+                                        </div>
+                                        <p class="text-xs text-gray-400 mb-3"><i class="far fa-clock mr-1"></i> Dikumpulkan: ${time}</p>
+
+                                        ${displayAnswer ? `
+                                            <div class="bg-white/80 p-3.5 rounded-xl text-xs border border-blue-100 text-gray-700 whitespace-pre-wrap mb-3">${displayAnswer}</div>
+                                        ` : ''}
+
+                                        ${s.file_url ? `
+                                            <a href="${s.file_url}" target="_blank" class="inline-flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3.5 py-2 rounded-xl text-xs font-bold transition-all">
+                                                <i class="fas fa-file-download"></i> Unduh File: ${escapeHtml(s.file_name || 'Lampiran Tugas')}
+                                            </a>
+                                        ` : ''}
+                                    </div>
+
+                                    <!-- Panel Input Nilai & Catatan -->
+                                    <div class="w-full md:w-72 bg-white/90 p-4 rounded-2xl border border-blue-100 flex flex-col justify-between gap-3 shrink-0">
+                                        <div>
+                                            <label class="block text-xs font-bold text-gray-700 mb-1">Nilai Tugas (0 - 100)</label>
+                                            <input type="number" id="score-${s.id}" min="0" max="100" step="0.5"
+                                                value="${hasScore ? s.score : ''}"
+                                                class="glass-input !py-2 !px-3 !rounded-xl text-sm font-bold text-primary"
+                                                placeholder="Contoh: 85">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-gray-700 mb-1">Catatan / Evaluasi Dosen</label>
+                                            <textarea id="feedback-${s.id}" rows="2"
+                                                class="glass-input !py-2 !px-3 !rounded-xl text-xs"
+                                                placeholder="Catatan untuk mahasiswa (opsional)...">${escapeHtml(s.feedback || '')}</textarea>
+                                        </div>
+                                        <button onclick="lecturerActions.gradeSubmission('${s.id}', '${assignId}')"
+                                            class="glass-btn !py-2 !px-4 text-xs w-full flex items-center justify-center gap-1.5">
+                                            <i class="fas fa-save"></i> Simpan Nilai
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                html += `</div>`;
+                document.getElementById('content-area').innerHTML = html;
+            },
+            gradeSubmission: async (subId, assignId) => {
+                const scoreRaw = document.getElementById(`score-${subId}`).value.trim();
+                const feedback = document.getElementById(`feedback-${subId}`).value.trim();
+
+                if (scoreRaw === '') {
+                    return window.toast('Masukkan angka nilai terlebih dahulu!', 'error');
+                }
+                const scoreNum = parseFloat(scoreRaw);
+                if (isNaN(scoreNum) || scoreNum < 0 || scoreNum > 100) {
+                    return window.toast('Nilai harus berada di antara 0 sampai 100!', 'error');
+                }
+
+                window.showSpinner();
+                const ok = await window.dbUpdate('submissions', subId, {
+                    score: scoreNum,
+                    feedback: feedback
+                });
+                window.hideSpinner();
+
+                if (ok) {
+                    window.toast(`Nilai ${scoreNum} berhasil disimpan!`);
+                    lecturerActions.viewSubmissions(assignId);
+                }
+            },
+            showMaterialForm: (matId = null) => {
+                let m = { course_id: '', title: '', content: '', file_url: '', video_url: '' };
+                if (matId) m = window.AppState.materials.find(x => x.id === matId) || m;
+
+                const myCourses = window.AppState.courses.filter(c => c.lecturer_id === window.AppState.user.data.id);
+                if (myCourses.length === 0) {
+                    return window.toast('Anda belum memiliki mata kuliah yang diampu.', 'error');
+                }
+
+                const options = myCourses
+                    .map(c => `<option value="${c.id}" ${m.course_id === c.id ? 'selected' : ''}>${escapeHtml(c.course_name)} (Smt ${escapeHtml(c.semester)})</option>`)
+                    .join('');
+
+                Swal.fire({
+                    title: matId ? 'Edit Materi' : 'Terbitkan Materi Baru',
+                    html: `
+                        <div class="text-left space-y-3">
+                            <div>
+                                <label class="text-xs font-bold">Mata Kuliah</label>
+                                <select id="m-course" class="swal2-select w-full ml-0 mt-1" style="display:flex;">${options}</select>
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold">Judul Materi</label>
+                                <input id="m-title" class="swal2-input w-full ml-0 mt-1" placeholder="Judul Pertemuan / Topik" value="${escapeHtml(m.title)}">
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold">Isi / Ringkasan Materi</label>
+                                <textarea id="m-content" class="swal2-textarea w-full ml-0 mt-1" placeholder="Tuliskan penjelasan atau instruksi belajar...">${escapeHtml(m.content)}</textarea>
+                            </div>
+                            <div class="p-3 bg-blue-50 rounded-xl border border-blue-100">
+                                <label class="text-xs font-bold text-blue-800 block mb-1"><i class="fas fa-upload mr-1"></i> Upload Dokumen dari PC / HP (PDF, Word, PPT, dll)</label>
+                                <input type="file" id="m-file-upload" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.jpg,.jpeg,.png" class="text-xs w-full file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
+                                <p class="text-[11px] text-gray-500 mt-2">Atau tempelkan URL Dokumen/Google Drive (Opsional):</p>
+                                <input id="m-file" class="swal2-input w-full ml-0 mt-1 !text-xs !h-9" placeholder="https://..." value="${escapeHtml(m.file_url || '')}">
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold">URL Video YouTube (Opsional)</label>
+                                <input id="m-video" class="swal2-input w-full ml-0 mt-1" placeholder="https://youtube.com/watch?v=..." value="${escapeHtml(m.video_url || '')}">
+                            </div>
+                        </div>
+                    `,
+                    width: '620px',
+                    showCancelButton: true,
+                    confirmButtonText: matId ? 'Simpan Perubahan' : 'Terbitkan Materi',
+                    preConfirm: () => {
+                        const course_id = document.getElementById('m-course').value;
+                        const title = document.getElementById('m-title').value.trim();
+                        const content = document.getElementById('m-content').value.trim();
+                        const file_url = document.getElementById('m-file').value.trim();
+                        const video_url = document.getElementById('m-video').value.trim();
+                        const fileObj = document.getElementById('m-file-upload').files[0] || null;
+
+                        if (!course_id || !title) {
+                            Swal.showValidationMessage('Mata Kuliah dan Judul Materi wajib diisi!');
+                            return false;
+                        }
+                        return { course_id, title, content, file_url, video_url, fileObj };
+                    }
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        window.showSpinner();
+                        let finalFileUrl = result.value.file_url;
+
+                        if (result.value.fileObj) {
+                            const uploaded = await window.uploadFileToStorage(result.value.fileObj, 'materials', result.value.title);
+                            if (!uploaded) {
+                                window.hideSpinner();
+                                return;
+                            }
+                            finalFileUrl = uploaded.url;
+                        }
+
+                        const payload = {
+                            course_id: result.value.course_id,
+                            title: result.value.title,
+                            content: result.value.content,
+                            file_url: finalFileUrl,
+                            video_url: result.value.video_url
+                        };
+
+                        if (matId) {
+                            await window.dbUpdate('materials', matId, payload);
+                            window.toast('Materi berhasil diperbarui!');
+                        } else {
+                            const newId = await window.dbAdd('materials', { ...payload, created_at: new Date().toISOString() });
+                            if (newId) {
+                                await window.dbAdd('lecturer_attendances', {
+                                    lecturer_id: window.AppState.user.data.id,
+                                    course_id: payload.course_id,
+                                    activity_type: 'Menerbitkan Materi',
+                                    reference_id: newId,
+                                    timestamp: new Date().toISOString()
+                                });
+                                window.toast('Materi terbit & Kehadiran Anda tercatat!');
+                            }
+                        }
+                        window.hideSpinner();
+                    }
+                });
+            },
+            showAssignmentForm: (assignId = null) => {
+                let a = { course_id: '', title: '', description: '', deadline: '' };
+                if (assignId) {
+                    a = window.AppState.assignments.find(x => x.id === assignId) || a;
+                    if (a.deadline) {
+                        const d = new Date(a.deadline);
+                        const tzOffset = d.getTimezoneOffset() * 60000;
+                        a.deadlineLocal = new Date(d - tzOffset).toISOString().slice(0, 16);
+                    }
+                }
+                const myCourses = window.AppState.courses.filter(c => c.lecturer_id === window.AppState.user.data.id);
+                if (myCourses.length === 0) {
+                    return window.toast('Anda belum memiliki mata kuliah yang diampu.', 'error');
+                }
+
+                const options = myCourses
+                    .map(c => `<option value="${c.id}" ${a.course_id === c.id ? 'selected' : ''}>${escapeHtml(c.course_name)} (Smt ${escapeHtml(c.semester)})</option>`)
+                    .join('');
+
+                Swal.fire({
+                    title: assignId ? 'Edit Tugas' : 'Buat Tugas Baru',
+                    html: `
+                        <div class="text-left space-y-3">
+                            <div>
+                                <label class="text-xs font-bold">Mata Kuliah</label>
+                                <select id="a-course" class="swal2-select w-full ml-0 mt-1" style="display:flex;">${options}</select>
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold">Judul Tugas</label>
+                                <input id="a-title" class="swal2-input w-full ml-0 mt-1" placeholder="Judul Tugas" value="${escapeHtml(a.title)}">
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold">Instruksi Tugas</label>
+                                <textarea id="a-desc" class="swal2-textarea w-full ml-0 mt-1" placeholder="Tuliskan instruksi pengerjaan...">${escapeHtml(a.description)}</textarea>
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold">Batas Waktu (Deadline)</label>
+                                <input type="datetime-local" id="a-deadline" class="swal2-input w-full ml-0 mt-1" value="${a.deadlineLocal || ''}">
+                            </div>
+                        </div>
+                    `,
+                    width: '600px',
+                    showCancelButton: true,
+                    confirmButtonText: assignId ? 'Simpan Perubahan' : 'Terbitkan Tugas',
+                    preConfirm: () => {
+                        const course_id = document.getElementById('a-course').value;
+                        const title = document.getElementById('a-title').value.trim();
+                        const description = document.getElementById('a-desc').value.trim();
+                        const deadlineVal = document.getElementById('a-deadline').value;
+                        if (!course_id || !title || !deadlineVal) {
+                            Swal.showValidationMessage('Mata Kuliah, Judul, dan Deadline wajib diisi!');
+                            return false;
+                        }
+                        return {
+                            course_id,
+                            title,
+                            description,
+                            deadline: new Date(deadlineVal).toISOString()
+                        };
+                    }
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        window.showSpinner();
+                        if (assignId) {
+                            await window.dbUpdate('assignments', assignId, result.value);
+                            window.toast('Tugas diperbarui!');
+                        } else {
+                            const newId = await window.dbAdd('assignments', { ...result.value, created_at: new Date().toISOString() });
+                            if (newId) {
+                                await window.dbAdd('lecturer_attendances', {
+                                    lecturer_id: window.AppState.user.data.id,
+                                    course_id: result.value.course_id,
+                                    activity_type: 'Menerbitkan Tugas',
+                                    reference_id: newId,
+                                    timestamp: new Date().toISOString()
+                                });
+                                window.toast('Tugas terbit & Kehadiran tercatat!');
+                            }
+                        }
+                        window.hideSpinner();
+                    }
+                });
+            }
+        };
+
+        // =========================================================================
+        // STUDENT VIEWS & ACTIONS (TERMASUK UPLOAD DOKUMEN PC/HP & LIHAT NILAI)
+        // =========================================================================
+        function renderStudentViews(container, view) {
+            const state = window.AppState;
+            const mySemester = String(state.user.data.semester || '1');
+            const availableCourses = state.courses.filter(c => String(c.semester) === mySemester);
+
+            if (view === 'dashboard') {
+                container.innerHTML = `
+                    <div class="glass-card p-6 mb-6">
+                        <h2 class="text-xl font-extrabold mb-1">Halo, ${escapeHtml(state.user.data.full_name)}</h2>
+                        <p style="color:var(--muted)" class="text-sm">NIM: <b>${escapeHtml(state.user.data.nim)}</b> • Semester <span class="font-bold text-primary">${escapeHtml(mySemester)}</span>. Mari mulai belajar dan kumpulkan tugas tepat waktu!</p>
+                    </div>
+                    <div class="flex justify-around">
+                        <div class="quick-tile" onclick="navigate('my_courses','Materi')"><div class="stat-icon"><i class="fas fa-book-reader"></i></div>Materi</div>
+                        <div class="quick-tile" onclick="navigate('my_tasks','Tugas & Nilai')"><div class="stat-icon green"><i class="fas fa-pen-to-square"></i></div>Tugas & Nilai</div>
+                    </div>
+                `;
+            } else if (view === 'my_courses') {
+                const availableMaterials = state.materials.filter(m => availableCourses.some(c => c.id === m.course_id));
+                let html = `<h2 class="text-lg font-bold mb-4">Materi Semester ${escapeHtml(mySemester)}</h2><div class="space-y-4">`;
+                availableMaterials.forEach(m => {
+                    const c = availableCourses.find(c => c.id === m.course_id);
+                    const isAttended = state.studentAttendances.some(a => a.student_id === state.user.data.id && a.material_id === m.id);
+                    html += `
+                        <div class="glass-card p-5 cursor-pointer hover:bg-white/60 transition-all border-l-4 ${isAttended ? 'border-green-400' : 'border-blue-400'}" onclick="studentActions.viewMaterial('${m.id}')">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <span class="text-xs font-semibold text-primary bg-blue-100 px-2 py-1 rounded-full">${c ? escapeHtml(c.course_name) : ''}</span>
+                                    <h3 class="font-bold text-lg mt-2">${escapeHtml(m.title)}</h3>
+                                    ${isAttended
+                                        ? `<span class="text-xs text-green-600 mt-1 inline-block font-semibold"><i class="fas fa-check-circle"></i> Selesai Dibaca</span>`
+                                        : `<span class="text-xs text-orange-500 mt-1 inline-block font-semibold">Belum Dibaca</span>`
+                                    }
+                                </div>
+                                <div class="w-8 h-8 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center"><i class="fas fa-chevron-right"></i></div>
+                            </div>
+                        </div>`;
+                });
+                if (availableMaterials.length === 0) {
+                    html += `<div class="glass-card p-6 text-center text-gray-500">Belum ada materi untuk Semester ${escapeHtml(mySemester)}.</div>`;
+                }
+                container.innerHTML = html + `</div>`;
+            } else if (view === 'my_tasks') {
+                const availableAssign = state.assignments.filter(a => availableCourses.some(c => c.id === a.course_id));
+                let html = `<h2 class="text-lg font-bold mb-4">Tugas & Nilai Semester ${escapeHtml(mySemester)}</h2><div class="space-y-4">`;
+                availableAssign.forEach(a => {
+                    const c = availableCourses.find(c => c.id === a.course_id);
+                    const sub = state.submissions.find(s => s.student_id === state.user.data.id && s.assignment_id === a.id);
+                    const isSubmitted = !!sub;
+                    const hasScore = sub && sub.score !== null && sub.score !== undefined && sub.score !== '';
+
+                    html += `
+                        <div class="glass-card p-5 cursor-pointer hover:bg-white/60 transition-all border-l-4 ${isSubmitted ? 'border-green-400' : 'border-orange-400'}" onclick="studentActions.viewTask('${a.id}')">
+                            <div class="flex justify-between items-start gap-2">
+                                <div>
+                                    <span class="text-xs font-semibold text-orange-600 bg-orange-100 px-2 py-1 rounded-full">${c ? escapeHtml(c.course_name) : ''}</span>
+                                    <h3 class="font-bold text-lg mt-2">${escapeHtml(a.title)}</h3>
+                                    <p class="text-xs text-red-500 font-semibold mt-1"><i class="far fa-clock mr-1"></i> Deadline: ${new Date(a.deadline).toLocaleString('id-ID')}</p>
+                                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                                        ${isSubmitted
+                                            ? `<span class="text-xs text-green-600 font-semibold"><i class="fas fa-check-circle"></i> Sudah Dikumpulkan</span>`
+                                            : `<span class="text-xs text-orange-500 font-semibold"><i class="fas fa-exclamation-circle"></i> Belum Dikumpulkan</span>`
+                                        }
+                                        ${hasScore
+                                            ? `<span class="text-xs bg-blue-600 text-white px-2.5 py-0.5 rounded-full font-bold shadow-sm"><i class="fas fa-star mr-1"></i> Nilai: ${sub.score} / 100</span>`
+                                            : (isSubmitted ? `<span class="text-xs bg-gray-100 text-gray-600 px-2.5 py-0.5 rounded-full font-medium">Menunggu Penilaian</span>` : '')
+                                        }
+                                    </div>
+                                </div>
+                                <div class="w-8 h-8 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center shrink-0"><i class="fas fa-chevron-right"></i></div>
+                            </div>
+                        </div>`;
+                });
+                if (availableAssign.length === 0) {
+                    html += `<div class="glass-card p-6 text-center text-gray-500">Belum ada tugas untuk Semester ${escapeHtml(mySemester)}.</div>`;
+                }
+                container.innerHTML = html + `</div>`;
+            }
+        }
+
+        const studentActions = {
+            viewMaterial: async (matId) => {
+                const m = window.AppState.materials.find(x => x.id === matId);
+                const c = window.AppState.courses.find(x => x.id === m.course_id);
+
+                let ytEmbed = '';
+                if (m.video_url) {
+                    const match = m.video_url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))((\w|-){11})/);
+                    if (match && match[1]) {
+                        ytEmbed = `<div class="mb-5"><iframe class="w-full h-52 md:h-80 rounded-2xl shadow-md" src="https://www.youtube.com/embed/${match[1]}" frameborder="0" allowfullscreen></iframe></div>`;
+                    }
+                }
+
+                const attended = window.AppState.studentAttendances.some(a => a.student_id === window.AppState.user.data.id && a.material_id === matId);
+                if (!attended) {
+                    await window.dbAdd('student_attendances', {
+                        student_id: window.AppState.user.data.id,
+                        course_id: m.course_id,
+                        material_id: matId,
+                        activity_type: 'Membaca Materi',
+                        timestamp: new Date().toISOString()
+                    });
+                    window.toast('Kehadiran otomatis tercatat!', 'success');
+                }
+
+                document.getElementById('content-area').innerHTML = `
+                    <button onclick="navigate('my_courses', 'Materi')" class="mb-4 text-gray-600 hover:text-primary font-semibold transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i> Kembali ke Materi
+                    </button>
+                    <div class="glass-card p-6 lg:p-8">
+                        <span class="text-sm font-bold text-primary">${c ? escapeHtml(c.course_name) : ''}</span>
+                        <h2 class="text-2xl font-extrabold mt-1 mb-6">${escapeHtml(m.title)}</h2>
+                        ${ytEmbed}
+                        <div class="prose max-w-none text-gray-700 whitespace-pre-wrap mb-6 text-sm md:text-base">${escapeHtml(m.content)}</div>
+                        ${m.file_url ? `
+                            <div class="border-t border-gray-200/70 pt-4 mt-4">
+                                <p class="text-sm font-bold mb-2">Lampiran Dokumen Materi:</p>
+                                <a href="${m.file_url}" target="_blank" class="inline-flex items-center gap-2 glass-btn !py-2.5 !px-5 !text-sm">
+                                    <i class="fas fa-file-download"></i> Unduh / Buka Dokumen
+                                </a>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            },
+            viewTask: async (assignId) => {
+                const a = window.AppState.assignments.find(x => x.id === assignId);
+                const c = window.AppState.courses.find(x => x.id === a.course_id);
+                const existingSub = window.AppState.submissions.find(s => s.assignment_id === assignId && s.student_id === window.AppState.user.data.id);
+
+                const attended = window.AppState.studentAttendances.some(att => att.student_id === window.AppState.user.data.id && att.assignment_id === assignId);
+                if (!attended) {
+                    await window.dbAdd('student_attendances', {
+                        student_id: window.AppState.user.data.id,
+                        course_id: a.course_id,
+                        assignment_id: assignId,
+                        activity_type: 'Melihat Tugas',
+                        timestamp: new Date().toISOString()
+                    });
+                }
+
+                const hasScore = existingSub && existingSub.score !== null && existingSub.score !== undefined && existingSub.score !== '';
+
+                document.getElementById('content-area').innerHTML = `
+                    <button onclick="navigate('my_tasks', 'Tugas & Nilai')" class="mb-4 text-gray-600 hover:text-primary font-semibold transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i> Kembali ke Daftar Tugas
+                    </button>
+                    <div class="glass-card p-6 lg:p-8">
+                        <span class="text-sm font-bold text-orange-500">${c ? escapeHtml(c.course_name) : ''}</span>
+                        <h2 class="text-2xl font-extrabold mt-1 mb-2">${escapeHtml(a.title)}</h2>
+                        <p class="text-sm text-red-600 font-bold mb-6"><i class="far fa-clock"></i> Deadline: ${new Date(a.deadline).toLocaleString('id-ID')}</p>
+
+                        <div class="prose max-w-none text-gray-700 whitespace-pre-wrap mb-6 text-sm md:text-base border-l-4 border-blue-300 pl-4 py-2 bg-white/50 rounded-r-xl">${escapeHtml(a.description)}</div>
+
+                        ${hasScore ? `
+                            <div class="mb-6 p-5 rounded-2xl bg-gradient-to-r from-blue-50 to-green-50 border border-blue-200 shadow-sm">
+                                <div class="flex items-center justify-between flex-wrap gap-2">
+                                    <div>
+                                        <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Hasil Penilaian Dosen</p>
+                                        <p class="text-sm text-gray-700 mt-1">${existingSub.feedback ? escapeHtml(existingSub.feedback) : 'Tugas telah dinilai oleh dosen pengampu.'}</p>
+                                    </div>
+                                    <div class="bg-white px-5 py-2.5 rounded-2xl border border-blue-100 text-center shadow-sm">
+                                        <span class="block text-[10px] font-bold text-gray-400 uppercase">Skor Nilai</span>
+                                        <span class="text-2xl font-extrabold text-primary">${existingSub.score}</span><span class="text-xs text-gray-400 font-bold">/100</span>
+                                    </div>
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <div class="border-t border-gray-200 pt-6">
+                            <h3 class="text-base font-extrabold text-gray-800 mb-1">Pengumpulan Jawaban Tugas</h3>
+                            <p class="text-xs text-gray-500 mb-4">Anda dapat mengunggah dokumen langsung dari PC/HP, menuliskan jawaban teks, atau menempelkan tautan eksternal.</p>
+
+                            <div class="mb-4 p-4 bg-blue-50/80 rounded-2xl border border-blue-100">
+                                <label class="block text-xs font-bold text-blue-900 mb-2">
+                                    <i class="fas fa-cloud-upload-alt mr-1"></i> Upload File Dokumen dari PC / HP (PDF, Word, PPT, Gambar, ZIP)
+                                </label>
+                                <input type="file" id="task-file-upload" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.jpg,.jpeg,.png"
+                                    class="text-xs w-full file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
+                                ${existingSub && existingSub.file_url ? `
+                                    <div class="mt-3 pt-2 border-t border-blue-200/60 flex items-center justify-between flex-wrap gap-2">
+                                        <span class="text-xs text-green-700 font-semibold"><i class="fas fa-paperclip mr-1"></i> File terunggah: ${escapeHtml(existingSub.file_name || 'Dokumen Tugas')}</span>
+                                        <a href="${existingSub.file_url}" target="_blank" class="text-xs text-blue-600 underline font-bold">Lihat File Saat Ini</a>
+                                    </div>
+                                ` : ''}
+                            </div>
+
+                            <label class="block text-xs font-bold mb-1.5 text-gray-700">Catatan Jawaban / Tautan Eksternal (Opsional jika sudah upload file)</label>
+                            <textarea id="task-answer" class="glass-input h-28 mb-4" placeholder="Ketik jawaban Anda atau tempel tautan Google Drive / Canva di sini...">${existingSub ? escapeHtml(existingSub.answer || '') : ''}</textarea>
+
+                            <button onclick="studentActions.submitTask('${assignId}', '${existingSub ? existingSub.id : ''}')" class="glass-btn w-full md:w-auto flex items-center justify-center gap-2">
+                                <i class="fas fa-paper-plane"></i> ${existingSub ? 'Perbarui Pengumpulan Tugas' : 'Kumpulkan Tugas'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+            submitTask: async (assignId, subId) => {
+                const answer = document.getElementById('task-answer').value.trim();
+                const fileInput = document.getElementById('task-file-upload');
+                const fileObj = fileInput && fileInput.files[0] ? fileInput.files[0] : null;
+                const existingSub = subId ? window.AppState.submissions.find(s => s.id === subId) : null;
+
+                if (!answer && !fileObj && !(existingSub && existingSub.file_url)) {
+                    return window.toast('Silakan unggah dokumen atau isi jawaban terlebih dahulu!', 'error');
+                }
+
+                window.showSpinner();
+                let finalFileUrl = existingSub ? (existingSub.file_url || '') : '';
+                let finalFileName = existingSub ? (existingSub.file_name || '') : '';
+
+                if (fileObj) {
+                    const user = window.AppState.user.data;
+                    const customPrefix = `${user.nim}_${user.full_name}_Smt${user.semester || '1'}`;
+                    const uploaded = await window.uploadFileToStorage(fileObj, 'submissions', customPrefix);
+                    if (!uploaded) {
+                        window.hideSpinner();
+                        return;
+                    }
+                    finalFileUrl = uploaded.url;
+                    finalFileName = uploaded.name;
+                }
+
+                const payload = {
+                    assignment_id: assignId,
+                    student_id: window.AppState.user.data.id,
+                    answer: answer,
+                    file_url: finalFileUrl,
+                    file_name: finalFileName,
+                    submitted_at: new Date().toISOString()
+                };
+
+                if (subId) {
+                    await window.dbUpdate('submissions', subId, payload);
+                    window.toast('Tugas berhasil diperbarui!');
+                } else {
+                    await window.dbAdd('submissions', payload);
+                    window.toast('Tugas berhasil dikumpulkan!');
+                }
+                window.hideSpinner();
+                navigate('my_tasks', 'Tugas & Nilai');
+            }
+        };
+    </script>
+</div>
+</body>
+</html>
