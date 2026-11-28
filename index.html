@@ -27,6 +27,16 @@
     <!-- SheetJS (baca/tulis Excel) -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
+    <!-- Tangkap event install secepat mungkin (sebelum halaman selesai dimuat) -->
+    <script>
+        window.__deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            window.__deferredInstallPrompt = e;
+            if (typeof window.__onInstallReady === 'function') window.__onInstallReady();
+        });
+    </script>
+
     <script>
         tailwind.config = {
             theme: {
@@ -211,6 +221,17 @@
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(10,108,255,.28); border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: rgba(10,108,255,.5); }
+
+        /* ===== Popup Install Aplikasi (Android & iOS) ===== */
+        #install-popup { position: fixed; inset: 0; z-index: 10040; display: none; align-items: flex-end; justify-content: center; background: rgba(11,27,75,.45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); padding: 1rem; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+        #install-popup.show { display: flex; animation: fadeUp .3s ease both; }
+        @media (min-width: 768px) { #install-popup { align-items: center; } }
+        .install-card { width: 100%; max-width: 26rem; background: #fff; border-radius: 1.75rem; overflow: hidden; box-shadow: 0 24px 60px rgba(10,108,255,.35); color: var(--ink); }
+        .install-head { background-image: var(--grad); color: #fff; text-align: center; padding: 1.5rem 1.25rem 2.5rem; }
+        .install-head .logo-ring { width: 72px; height: 72px; margin-bottom: .6rem; }
+        .install-body { margin-top: -1.5rem; position: relative; background: #fff; border-radius: 1.5rem 1.5rem 0 0; padding: 1.25rem; }
+        .install-steps { background: #EAF4FF; border-radius: 1rem; padding: .85rem 1rem; font-size: .8rem; color: var(--ink); line-height: 1.7; text-align: left; }
+        .install-steps i { color: var(--blue); }
     </style>
 </head>
 <body>
@@ -1938,5 +1959,95 @@
         };
     </script>
 </div>
+
+<!-- ========================================================================= -->
+<!-- POPUP INSTALL APLIKASI (ANDROID & iOS)                                    -->
+<!-- ========================================================================= -->
+<div id="install-popup" role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <div class="install-card">
+        <div class="install-head">
+            <div class="logo-ring">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh8NRCSshk6ch6rWy89qOvds1ufZa3cZ8-DVFZLLeDHHBNhM2VMGoY_nopNoemyp4d3r-0diy0bfsUrrxmEPhEmuffTw8TUVnEFUrM0JpzL_e4hU-KvPGz7eoudYHyiwCtEryb6KSEKMLCw8vBt9VJHJgeab9Ro3Xk0R144hiCZgeOTfcHSC17_VFXLgP4h/s519/logo1.png" alt="Logo" class="h-12 w-12 object-contain">
+            </div>
+            <h2 id="install-title" class="text-lg font-extrabold">Pasang Aplikasi LMS Yaperi</h2>
+            <p class="text-xs text-white/85 mt-1">Buka langsung dari layar utama, tanpa cari link lagi</p>
+        </div>
+        <div class="install-body">
+            <div id="install-steps-ios" class="install-steps hidden mb-4">
+                <b>Cara install di iPhone/iPad (Safari):</b><br>
+                1. Ketuk tombol <i class="fas fa-arrow-up-from-bracket"></i> <b>Bagikan</b> di bawah layar<br>
+                2. Pilih <b>Tambah ke Layar Utama</b> <i class="far fa-square-plus"></i><br>
+                3. Ketuk <b>Tambah</b>
+            </div>
+            <div id="install-steps-android" class="install-steps hidden mb-4">
+                <b>Cara install di Android (Chrome):</b><br>
+                1. Ketuk menu <i class="fas fa-ellipsis-vertical"></i> di pojok kanan atas<br>
+                2. Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke Layar utama</b><br>
+                3. Ketuk <b>Instal</b>
+            </div>
+            <button id="install-btn" type="button" class="glass-btn w-full mb-2 hidden"><i class="fas fa-download mr-2"></i> Install Sekarang</button>
+            <button id="install-later" type="button" class="w-full text-xs font-bold py-2" style="color:var(--muted)">Nanti saja</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const popup = document.getElementById('install-popup');
+    const btnInstall = document.getElementById('install-btn');
+    const stepsIos = document.getElementById('install-steps-ios');
+    const stepsAndroid = document.getElementById('install-steps-android');
+    const KEY = 'yaperi_install_dismissed';
+    const SNOOZE_MS = 3 * 24 * 60 * 60 * 1000; // muncul lagi setelah 3 hari
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const ua = navigator.userAgent;
+    const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /android/i.test(ua);
+
+    function snoozed() {
+        try { const t = +localStorage.getItem(KEY) || 0; return Date.now() - t < SNOOZE_MS; } catch (e) { return false; }
+    }
+    function closePopup(remember) {
+        popup.classList.remove('show');
+        if (remember) { try { localStorage.setItem(KEY, Date.now()); } catch (e) {} }
+    }
+    function showInstallButton() {
+        stepsAndroid.classList.add('hidden');
+        stepsIos.classList.add('hidden');
+        btnInstall.classList.remove('hidden');
+    }
+    function openPopup() {
+        if (isStandalone || snoozed()) return;
+        const hasPrompt = !!window.__deferredInstallPrompt;
+        if (!isIOS && !isAndroid && !hasPrompt) return; // desktop tanpa dukungan install: tidak ditampilkan
+        if (hasPrompt) showInstallButton();
+        else if (isIOS) stepsIos.classList.remove('hidden');
+        else if (isAndroid) stepsAndroid.classList.remove('hidden');
+        popup.classList.add('show');
+    }
+
+    // Jika event install baru siap setelah popup tampil, ganti panduan dengan tombol install
+    window.__onInstallReady = function () {
+        if (popup.classList.contains('show')) showInstallButton();
+    };
+
+    btnInstall.addEventListener('click', async function () {
+        const dp = window.__deferredInstallPrompt;
+        if (!dp) return;
+        dp.prompt();
+        try { await dp.userChoice; } catch (e) {}
+        window.__deferredInstallPrompt = null;
+        closePopup(false);
+    });
+
+    document.getElementById('install-later').addEventListener('click', function () { closePopup(true); });
+    popup.addEventListener('click', function (e) { if (e.target === popup) closePopup(true); });
+    window.addEventListener('appinstalled', function () { closePopup(false); });
+
+    // Tampilkan sebentar setelah halaman dibuka
+    window.addEventListener('load', function () { setTimeout(openPopup, 1500); });
+})();
+</script>
 </body>
 </html>
