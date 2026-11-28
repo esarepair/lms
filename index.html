@@ -416,6 +416,15 @@
             return { ok: true, user: { id: data.user.id, email: data.user.email, full_name: 'Administrator' } };
         };
 
+        window.sbGetAdminSession = async () => {
+            if (IS_PREVIEW || !supabase) return null;
+            try {
+                const { data } = await supabase.auth.getSession();
+                const u = data && data.session && data.session.user;
+                return u ? { id: u.id, email: u.email, full_name: 'Administrator' } : null;
+            } catch (e) { return null; }
+        };
+
         window.sbAdminLogout = async () => {
             if (!IS_PREVIEW && supabase) {
                 await supabase.auth.signOut().catch(() => {});
@@ -576,6 +585,7 @@
                 supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 await autoSetupDatabase();
                 await refreshAllData();
+                if (window.restoreSession) await window.restoreSession();
             } catch (err) {
                 console.error('Supabase Init Error:', err);
                 window.toast('Gagal terhubung ke Supabase', 'error');
@@ -772,7 +782,45 @@
             }
         }
 
-        function loginSuccess() {
+        const SESSION_KEY = 'yaperi_lms_session';
+        function saveSession(extra = {}) {
+            try {
+                const u = window.AppState.user;
+                if (!u) return;
+                const old = JSON.parse(localStorage.getItem(SESSION_KEY) || '{}');
+                // Hanya simpan peran & ID (tanpa password)
+                localStorage.setItem(SESSION_KEY, JSON.stringify({
+                    ...old, role: u.role, id: u.data && u.data.id ? u.data.id : null, ...extra
+                }));
+            } catch (e) {}
+        }
+        function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+
+        window.restoreSession = async function () {
+            let saved = null;
+            try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
+            if (!saved || !saved.role) return;
+            const S = window.AppState;
+            let userObj = null;
+            if (saved.role === 'admin') {
+                if (window.AppConfig.IS_PREVIEW) {
+                    userObj = { email: 'admin@yaperi.ac.id', full_name: 'Administrator (Preview)' };
+                } else {
+                    userObj = await window.sbGetAdminSession();
+                }
+            } else if (saved.role === 'lecturer') {
+                userObj = S.lecturers.find(l => l.id === saved.id) || null;
+            } else if (saved.role === 'student') {
+                userObj = S.students.find(x => x.id === saved.id) || null;
+            }
+            if (!userObj) { clearSession(); return; }
+            S.user = { role: saved.role, data: userObj };
+            currentRoleLogin = saved.role;
+            const valid = (Menus[saved.role] || []).some(m => m.id === saved.view);
+            loginSuccess(valid ? saved.view : 'dashboard', valid ? (saved.title || 'Dashboard') : 'Dashboard');
+        };
+
+        function loginSuccess(startView = 'dashboard', startTitle = 'Dashboard') {
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('main-app').classList.remove('hidden');
             document.getElementById('app-nav').style.display = 'flex';
@@ -781,7 +829,7 @@
             const roleLabels = { admin: 'Administrator', lecturer: 'Dosen', student: 'Mahasiswa' };
             document.getElementById('sidebar-role-label').innerText = roleLabels[window.AppState.user.role] || window.AppState.user.role;
             buildMenu();
-            navigate('dashboard');
+            navigate(startView, startTitle);
         }
 
         async function logout() {
@@ -789,6 +837,8 @@
                 await window.sbAdminLogout();
             }
             window.AppState.user = null;
+            clearSession();
+            currentView = 'dashboard';
             document.getElementById('main-app').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('hidden');
             document.getElementById('login-form').reset();
@@ -833,17 +883,12 @@
                 el.innerHTML = `<i class="fas ${m.icon}"></i> <span class="hidden md:inline">${m.label}</span><span class="md:hidden text-[10px] mt-1">${m.label}</span>`;
                 container.appendChild(el);
             });
-
-            const mobLogout = document.createElement('a');
-            mobLogout.className = 'nav-item text-red-500 hide-on-desktop flex flex-col items-center justify-center shrink-0';
-            mobLogout.onclick = logout;
-            mobLogout.innerHTML = `<i class="fas fa-sign-out-alt"></i> <span class="text-[10px] mt-1">Keluar</span>`;
-            container.appendChild(mobLogout);
         }
 
         function navigate(viewId, title = 'Dashboard') {
             currentView = viewId;
             document.getElementById('page-title').innerText = title;
+            saveSession({ view: viewId, title: title });
             buildMenu();
             renderCurrentView();
         }
